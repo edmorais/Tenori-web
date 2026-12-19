@@ -89,6 +89,17 @@ button { font: inherit; color: inherit; }
   pointer-events: none; font-weight: 600; font-size: 10px; letter-spacing: .32em; line-height: 1;
   color: #8a94a6; text-shadow: 0 1px 0 rgba(255,255,255,.07), 0 -1px 0 rgba(0,0,0,.75); }
 .brand small { font-size: 8.5px; letter-spacing: .26em; color: #5f697a; font-weight: 600; }
+/* a small key in the case's top margin, shown only where the app can be installed */
+.instkey { position: absolute; top: 4px; right: 22px; height: 17px; padding: 0 8px 0 6px; display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 5px; border: 1px solid #07080a; cursor: pointer;
+  background: linear-gradient(180deg, var(--cap-hi), var(--cap) 50%, var(--cap-lo));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 0 #090a0d, 0 2px 3px rgba(0,0,0,.4);
+  font-family: var(--f-label); font-weight: 600; font-size: 8.5px; letter-spacing: .22em; color: #aab3c2; text-shadow: 0 -1px 0 rgba(0,0,0,.6); }
+.instkey:hover { color: #e6ecf4; }
+.instkey:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.instkey:focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
+.instkey svg { width: 9px; height: 9px; fill: none; stroke: var(--vfd); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(87,224,200,.7)); }
+.device.can-install .brand small { display: none; }
 
 .display {
   min-width: 0; position: relative;
@@ -304,6 +315,7 @@ textarea {
   .device { padding: 24px 10px 10px; gap: 10px; border-radius: 18px; }
   .stage { padding-inline: 10px; padding-block: 8px; }
   .brand { left: 20px; right: 20px; } .brand small { display: none; }
+  .instkey { right: 18px; top: 3px; }
   .key.play { min-width: 70px; }
   .rd-tempo .big { font-size: 21px; }
   .rd-main { font-size: 11px; }
@@ -316,6 +328,7 @@ textarea {
 <div class="stage">
 <main class="device" id="device" data-layout="port">
   <div class="brand" aria-label="Tenori-Loop"><span>TENORI-LOOP</span><small>16 × 16 MATRIX SEQUENCER</small></div>
+  <button class="instkey" id="btInstall" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v5M2.6 3.8 5 6.2 7.4 3.8M1.5 8.5h7"/></svg>INSTALL</button>
   <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
 
   <header class="top">

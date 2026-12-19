@@ -1,4 +1,4 @@
-# Tenori·Loop - Web
+# Tenori-Loop
 
 Tenori-Loop is a light-up step sequencer that runs in your browser. You paint
 notes on a 16 × 16 grid of pads, and it plays them back in a loop. Each lit pad
@@ -9,20 +9,17 @@ a stereo echo. It works on phones, tablets and computers, and there is nothing
 to install. When a loop sounds good, you can save it as an audio file.
 
 Tenori-Loop is inspired by the Tenori-on, the light-up matrix instrument that
-was created by Toshio Iwai and Yamaha.
-
-You can try it here! <https://edmorais.github.io/Tenori-web/>
-
-Built iteratively with Claude Opus 5.5.
-
+was created by Toshio Iwai
+and Yamaha.
 
 ---
 
 ## Getting started
 
-1. **Open Tenori-Loop.** Use the published page, or open
-   `TenoriLoop-standalone.html` in an up-to-date browser such as Chrome, Edge,
-   Firefox or Safari.
+1. **Open Tenori-Loop.** Go to its web address, use the published page in
+   Claude, or open `TenoriLoop-standalone.html` in an up-to-date browser such
+   as Chrome, Edge, Firefox or Safari. From the web address you can also
+   install it as an app (see below).
 2. **Press PLAY.** Browsers allow sound only after you tap or click, so the
    first press also switches the sound on.
 3. **Change the pattern while it plays.** Tap pads to add or remove notes.
@@ -266,6 +263,40 @@ resize a window, it changes layout at once.
 
 ---
 
+## Install it as an app
+
+When you open Tenori-Loop from its web address, you can install it. It then
+has its own icon and opens in its own window, like any other app, and it works
+without an internet connection.
+
+| Where | How to install |
+| --- | --- |
+| Chrome or Edge on a computer | Press **INSTALL** at the top right of the case, then confirm. |
+| Chrome on Android | Press **INSTALL**, then confirm. |
+| Safari on iPhone or iPad | Press **INSTALL** for a reminder, then tap **Share** and **Add to Home Screen**. |
+| Safari on a Mac | Choose **File → Add to Dock**. |
+
+The **INSTALL** key appears only where the app can be installed, and it goes
+away once you have installed it. Other browsers run Tenori-Loop in a tab with
+every feature. The published page in Claude and the single file can't be
+installed.
+
+**Offline.** The installed app keeps everything it needs on your device:
+the sound engine, the fonts and the icons. You can play, save patterns and
+save audio with no connection.
+
+**Updates.** When a new version is online, the app downloads it in the
+background the next time you open it with a connection. The display then
+says **Updated. Reopen Tenori-Loop to use the new version.** Your patterns
+and slots are kept.
+
+**Where your patterns are.** The installed app and the web page share the
+same slots in Chrome and Edge. On an iPhone or iPad, the app on your Home
+Screen keeps its own slots, separate from Safari. To move a pattern between
+them, use **COPY** and paste it in the other one.
+
+---
+
 ## What is saved, and where
 
 Tenori-Loop saves automatically:
@@ -275,7 +306,9 @@ Tenori-Loop saves automatically:
 - the eight pattern slots;
 - the control page and layer you used last, and your audio settings.
 
-All of this is kept **in your browser, on this device only**. Another browser,
+All of this is kept **in your browser, on this device only**. An installed
+app asks the browser to keep it, so it isn't cleared when the device runs low
+on space. Another browser,
 another device or a private window starts empty. Clearing your browser's site
 data also removes your patterns. To keep a pattern safe, or to move it to
 another device, use **COPY** or **TEXT** and keep the text somewhere. The zip

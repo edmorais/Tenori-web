@@ -531,7 +531,7 @@ document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('cli
 
 // ================================================================== readout
 var toastT = 0, toastMsg = '', toastBad = false;
-function toast(msg, bad) { toastMsg = msg; toastBad = !!bad; toastT = performance.now() + 2600; updateReadout(); }
+function toast(msg, bad, ms) { toastMsg = msg; toastBad = !!bad; toastT = performance.now() + (ms || 2600); updateReadout(); }
 function scaleNoteNames() {
   var steps = T.SCALE_STEPS[S.P.scaleIdx];
   return steps.map(function (s) { return KEY_NAMES[(S.P.keyRoot + s) % 12]; }).join(' · ');
@@ -1082,7 +1082,98 @@ syncTabs(); syncUI(); layout();
 if (restored) toast('Restored your last pattern');
 requestAnimationFrame(frame);
 
-window.__tenori = { S: S, A: A, serialize: serialize, parse: parse, applyState: applyState, layout: layout, ensureAudio: ensureAudio, flash: flash, setPlaying: setPlaying,
+// ================================================================== installable app
+// Only the hosted PWA build links a manifest. In the published artifact and
+// the single-file page there is none, and none of this runs.
+var PWA = !!document.querySelector('link[rel="manifest"]');
+var TOP = (function () { try { return window.top === window.self; } catch (e) { return false; } })();
+var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var INST = { prompt: null, busy: false, done: false };
+
+function runningAsApp() {
+  return ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(function (m) {
+    return window.matchMedia && matchMedia('(display-mode: ' + m + ')').matches;
+  }) || navigator.standalone === true;
+}
+// Which way this browser can install the app, if any:
+//   web-install  navigator.install(), the Web Install API (Chrome and Edge 158+, desktop)
+//   prompt       a saved beforeinstallprompt event (Chromium on Android, older desktop)
+//   ios          Safari on iPhone and iPad, which installs only from the Share menu
+function installRoute() {
+  if (!PWA || !TOP || INST.done || runningAsApp()) return '';
+  if (typeof navigator.install === 'function') return 'web-install';
+  if (INST.prompt) return 'prompt';
+  if (IOS) return 'ios';
+  return '';
+}
+function syncInstall() {
+  var route = installRoute(), b = $('btInstall');
+  b.hidden = !route;
+  device.classList.toggle('can-install', !!route);
+  b.title = route === 'ios' ? 'Add Tenori-Loop to your Home Screen' : 'Install Tenori-Loop as an app';
+}
+function installed() {
+  INST.done = true; INST.prompt = null;
+  try { sset('installed', '1'); } catch (e) {}
+  syncInstall();
+}
+function installApp() {
+  var route = installRoute();
+  if (!route || INST.busy) return;
+  if (route === 'ios') { toast('In Safari: tap Share, then Add to Home Screen', false, 6000); return; }
+  INST.busy = true;
+  var p;
+  try {
+    // Called straight from the click, so the browser sees the tap that asked
+    // for it. The current-document form takes no arguments.
+    p = route === 'web-install' ? navigator.install()
+      : INST.prompt.prompt().then(function () { return INST.prompt.userChoice; })
+          .then(function (c) { if (c.outcome !== 'accepted') throw { name: 'AbortError' }; });
+  } catch (e) { p = Promise.reject(e); }   // the spec throws some errors before any promise
+  Promise.resolve(p).then(function () {
+    installed();
+    toast('Installed. Open Tenori-Loop from your apps', false, 5000);
+  }, function (e) {
+    var n = e && e.name;
+    if (n === 'AbortError') toast('Install cancelled');
+    else if (n === 'NotAllowedError') toast('Install needs a tap or click on the button', true);
+    else if (n === 'DataError') { toast('This copy of the app can\'t be installed', true); console.warn('Tenori-Loop install: manifest rejected', e); }
+    else if (n === 'SecurityError' || n === 'InvalidStateError') toast('Installing isn\'t allowed on this page', true);
+    else { toast('Install didn\'t work here', true); console.warn('Tenori-Loop install:', e); }
+    if (route === 'prompt') INST.prompt = null;   // a prompt event can be used only once
+  }).then(function () { INST.busy = false; syncInstall(); });
+}
+if (PWA) {
+  $('btInstall').addEventListener('click', installApp);
+  window.addEventListener('beforeinstallprompt', function (e) {
+    // Keep Chrome on Android from showing its own bar; the INSTALL key does it.
+    // Where the Web Install API exists it is used instead, and the event is left alone.
+    if (typeof navigator.install === 'function') return;
+    e.preventDefault(); INST.prompt = e; syncInstall();
+  });
+  window.addEventListener('appinstalled', installed);
+  if (window.matchMedia) matchMedia('(display-mode: standalone)').addEventListener('change', syncInstall);
+  syncInstall();
+
+  // Offline: a service worker keeps the app and its fonts and icons on the
+  // device. A new version installs in the background; the page in use keeps
+  // running and the display says so.
+  if ('serviceWorker' in navigator && TOP && location.protocol !== 'file:') {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function (e) { console.warn('Tenori-Loop offline support:', e); });
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController) toast('Updated. Reopen Tenori-Loop to use the new version', false, 6000);
+      hadController = true;
+    });
+  }
+  // Ask the browser not to clear the slots and the working pattern when space
+  // runs low. An installed app is usually granted this without a prompt.
+  if (runningAsApp() && navigator.storage && navigator.storage.persist) {
+    navigator.storage.persisted().then(function (y) { if (!y) return navigator.storage.persist(); }).catch(function () {});
+  }
+}
+
+window.__tenori = { installRoute: installRoute, S: S, A: A, serialize: serialize, parse: parse, applyState: applyState, layout: layout, ensureAudio: ensureAudio, flash: flash, setPlaying: setPlaying,
   sprites: function (cs) { G.cell = cs; makeSprites(cs); }, spr: function () { return G.spr; },
   renderPattern: renderPattern, encodeWav: encodeWav, makeZip: makeZip, EX: EX, exportAudio: exportAudio, exportName: exportName };
 })();

@@ -3,14 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
-</head>
-<body>
-<title>Tenori·Loop</title>
-<meta name="description" content="A 16×16 matrix looping instrument with four layers, six voices, twelve scales and a tempo-locked echo.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<title>Tenori-Loop</title>
+<meta name="description" content="A light-up 16 × 16 step sequencer: paint notes on a grid of pads and they play back in a loop. Four layers, six voices, twelve scales, swing, echo and WAV export.">
+<meta name="theme-color" content="#171a20">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Tenori-Loop">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preload" href="fonts/saira-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/martian-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Martian Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/martian-mono-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Martian Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/martian-mono-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Saira Semi Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/saira-semi-condensed-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Saira Semi Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/saira-semi-condensed-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Saira Semi Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/saira-semi-condensed-latin-700-normal.woff2) format('woff2')}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <style>
 /* Layout: a single instrument body. Portrait stacks display, matrix and deck;
    landscape puts the matrix beside a tabbed deck; a large desktop window
@@ -97,6 +104,17 @@ button { font: inherit; color: inherit; }
   pointer-events: none; font-weight: 600; font-size: 10px; letter-spacing: .32em; line-height: 1;
   color: #8a94a6; text-shadow: 0 1px 0 rgba(255,255,255,.07), 0 -1px 0 rgba(0,0,0,.75); }
 .brand small { font-size: 8.5px; letter-spacing: .26em; color: #5f697a; font-weight: 600; }
+/* a small key in the case's top margin, shown only where the app can be installed */
+.instkey { position: absolute; top: 4px; right: 22px; height: 17px; padding: 0 8px 0 6px; display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 5px; border: 1px solid #07080a; cursor: pointer;
+  background: linear-gradient(180deg, var(--cap-hi), var(--cap) 50%, var(--cap-lo));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 0 #090a0d, 0 2px 3px rgba(0,0,0,.4);
+  font-family: var(--f-label); font-weight: 600; font-size: 8.5px; letter-spacing: .22em; color: #aab3c2; text-shadow: 0 -1px 0 rgba(0,0,0,.6); }
+.instkey:hover { color: #e6ecf4; }
+.instkey:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.instkey:focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
+.instkey svg { width: 9px; height: 9px; fill: none; stroke: var(--vfd); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(87,224,200,.7)); }
+.device.can-install .brand small { display: none; }
 
 .display {
   min-width: 0; position: relative;
@@ -312,6 +330,7 @@ textarea {
   .device { padding: 24px 10px 10px; gap: 10px; border-radius: 18px; }
   .stage { padding-inline: 10px; padding-block: 8px; }
   .brand { left: 20px; right: 20px; } .brand small { display: none; }
+  .instkey { right: 18px; top: 3px; }
   .key.play { min-width: 70px; }
   .rd-tempo .big { font-size: 21px; }
   .rd-main { font-size: 11px; }
@@ -320,10 +339,13 @@ textarea {
   font: 600 14px var(--f-disp); letter-spacing: .1em; z-index: 10; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
 </style>
+</head>
+<body>
 
 <div class="stage">
 <main class="device" id="device" data-layout="port">
   <div class="brand" aria-label="Tenori-Loop"><span>TENORI-LOOP</span><small>16 × 16 MATRIX SEQUENCER</small></div>
+  <button class="instkey" id="btInstall" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v5M2.6 3.8 5 6.2 7.4 3.8M1.5 8.5h7"/></svg>INSTALL</button>
   <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
 
   <header class="top">
@@ -1367,7 +1389,7 @@ document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('cli
 
 // ================================================================== readout
 var toastT = 0, toastMsg = '', toastBad = false;
-function toast(msg, bad) { toastMsg = msg; toastBad = !!bad; toastT = performance.now() + 2600; updateReadout(); }
+function toast(msg, bad, ms) { toastMsg = msg; toastBad = !!bad; toastT = performance.now() + (ms || 2600); updateReadout(); }
 function scaleNoteNames() {
   var steps = T.SCALE_STEPS[S.P.scaleIdx];
   return steps.map(function (s) { return KEY_NAMES[(S.P.keyRoot + s) % 12]; }).join(' · ');
@@ -1918,7 +1940,98 @@ syncTabs(); syncUI(); layout();
 if (restored) toast('Restored your last pattern');
 requestAnimationFrame(frame);
 
-window.__tenori = { S: S, A: A, serialize: serialize, parse: parse, applyState: applyState, layout: layout, ensureAudio: ensureAudio, flash: flash, setPlaying: setPlaying,
+// ================================================================== installable app
+// Only the hosted PWA build links a manifest. In the published artifact and
+// the single-file page there is none, and none of this runs.
+var PWA = !!document.querySelector('link[rel="manifest"]');
+var TOP = (function () { try { return window.top === window.self; } catch (e) { return false; } })();
+var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var INST = { prompt: null, busy: false, done: false };
+
+function runningAsApp() {
+  return ['standalone', 'window-controls-overlay', 'fullscreen', 'minimal-ui'].some(function (m) {
+    return window.matchMedia && matchMedia('(display-mode: ' + m + ')').matches;
+  }) || navigator.standalone === true;
+}
+// Which way this browser can install the app, if any:
+//   web-install  navigator.install(), the Web Install API (Chrome and Edge 158+, desktop)
+//   prompt       a saved beforeinstallprompt event (Chromium on Android, older desktop)
+//   ios          Safari on iPhone and iPad, which installs only from the Share menu
+function installRoute() {
+  if (!PWA || !TOP || INST.done || runningAsApp()) return '';
+  if (typeof navigator.install === 'function') return 'web-install';
+  if (INST.prompt) return 'prompt';
+  if (IOS) return 'ios';
+  return '';
+}
+function syncInstall() {
+  var route = installRoute(), b = $('btInstall');
+  b.hidden = !route;
+  device.classList.toggle('can-install', !!route);
+  b.title = route === 'ios' ? 'Add Tenori-Loop to your Home Screen' : 'Install Tenori-Loop as an app';
+}
+function installed() {
+  INST.done = true; INST.prompt = null;
+  try { sset('installed', '1'); } catch (e) {}
+  syncInstall();
+}
+function installApp() {
+  var route = installRoute();
+  if (!route || INST.busy) return;
+  if (route === 'ios') { toast('In Safari: tap Share, then Add to Home Screen', false, 6000); return; }
+  INST.busy = true;
+  var p;
+  try {
+    // Called straight from the click, so the browser sees the tap that asked
+    // for it. The current-document form takes no arguments.
+    p = route === 'web-install' ? navigator.install()
+      : INST.prompt.prompt().then(function () { return INST.prompt.userChoice; })
+          .then(function (c) { if (c.outcome !== 'accepted') throw { name: 'AbortError' }; });
+  } catch (e) { p = Promise.reject(e); }   // the spec throws some errors before any promise
+  Promise.resolve(p).then(function () {
+    installed();
+    toast('Installed. Open Tenori-Loop from your apps', false, 5000);
+  }, function (e) {
+    var n = e && e.name;
+    if (n === 'AbortError') toast('Install cancelled');
+    else if (n === 'NotAllowedError') toast('Install needs a tap or click on the button', true);
+    else if (n === 'DataError') { toast('This copy of the app can\'t be installed', true); console.warn('Tenori-Loop install: manifest rejected', e); }
+    else if (n === 'SecurityError' || n === 'InvalidStateError') toast('Installing isn\'t allowed on this page', true);
+    else { toast('Install didn\'t work here', true); console.warn('Tenori-Loop install:', e); }
+    if (route === 'prompt') INST.prompt = null;   // a prompt event can be used only once
+  }).then(function () { INST.busy = false; syncInstall(); });
+}
+if (PWA) {
+  $('btInstall').addEventListener('click', installApp);
+  window.addEventListener('beforeinstallprompt', function (e) {
+    // Keep Chrome on Android from showing its own bar; the INSTALL key does it.
+    // Where the Web Install API exists it is used instead, and the event is left alone.
+    if (typeof navigator.install === 'function') return;
+    e.preventDefault(); INST.prompt = e; syncInstall();
+  });
+  window.addEventListener('appinstalled', installed);
+  if (window.matchMedia) matchMedia('(display-mode: standalone)').addEventListener('change', syncInstall);
+  syncInstall();
+
+  // Offline: a service worker keeps the app and its fonts and icons on the
+  // device. A new version installs in the background; the page in use keeps
+  // running and the display says so.
+  if ('serviceWorker' in navigator && TOP && location.protocol !== 'file:') {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function (e) { console.warn('Tenori-Loop offline support:', e); });
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController) toast('Updated. Reopen Tenori-Loop to use the new version', false, 6000);
+      hadController = true;
+    });
+  }
+  // Ask the browser not to clear the slots and the working pattern when space
+  // runs low. An installed app is usually granted this without a prompt.
+  if (runningAsApp() && navigator.storage && navigator.storage.persist) {
+    navigator.storage.persisted().then(function (y) { if (!y) return navigator.storage.persist(); }).catch(function () {});
+  }
+}
+
+window.__tenori = { installRoute: installRoute, S: S, A: A, serialize: serialize, parse: parse, applyState: applyState, layout: layout, ensureAudio: ensureAudio, flash: flash, setPlaying: setPlaying,
   sprites: function (cs) { G.cell = cs; makeSprites(cs); }, spr: function () { return G.spr; },
   renderPattern: renderPattern, encodeWav: encodeWav, makeZip: makeZip, EX: EX, exportAudio: exportAudio, exportName: exportName };
 })();
