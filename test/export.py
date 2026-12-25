@@ -2,8 +2,10 @@
 import sys, io, wave, zipfile, pathlib, time, struct
 from playwright.sync_api import sync_playwright
 import numpy as np
-url = 'file://' + str(pathlib.Path(__file__).resolve().parent.parent / 'TenoriLoop-standalone.html')
+url = (pathlib.Path(__file__).resolve().parent.parent / 'dist' / 'TenoriLoop-standalone.html').as_uri()
 out = pathlib.Path(__file__).resolve().parent.parent / 'shots'
+out.mkdir(exist_ok=True)
+sys.stdout.reconfigure(encoding='utf-8')     # the messages hold symbols a piped Windows console can't encode
 fails = 0
 def check(ok, what):
     global fails

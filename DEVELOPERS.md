@@ -13,13 +13,14 @@ It comes in three forms, all built from the same source by `build.py`:
 | --- | --- |
 | `dist/TenoriLoop.html` | the Claude artifact (a page fragment; fonts from Google Fonts) |
 | `dist/TenoriLoop-standalone.html` | one file that opens from disk |
-| `dist/pwa/` | the installable web app, to upload to a web server |
+| `docs/` | the installable web app, served by GitHub Pages |
 
 Press **PLAY** first: browsers only start sound after a tap or a click.
 
 ## The installable app (PWA)
 
-`dist/pwa/` is a complete static site:
+`docs/` is a complete static site. All of it is generated, and a build deletes
+anything else put there:
 
     index.html              the app; fonts and icons are local, nothing loads from other sites
     manifest.webmanifest    name, icons, colours, screenshots, the app's id
@@ -30,7 +31,11 @@ Press **PLAY** first: browsers only start sound after a tap or a click.
 
 ### Hosting it
 
-1. Upload the **contents** of `dist/pwa/` to a folder of its own, for example
+GitHub Pages serves `docs/` from the `master` branch at
+<https://edmorais.github.io/Tenori-web/>, so pushing to `master` publishes it.
+To host it somewhere else as well:
+
+1. Upload the **contents** of `docs/` to a folder of its own, for example
    `www.eduardomorais.com/interactives/tenori-loop/`. Every path in it is
    relative, so any folder works.
 2. Serve it over **HTTPS**. Browsers refuse service workers and installation
@@ -42,8 +47,12 @@ Press **PLAY** first: browsers only start sound after a tap or a click.
    most every 24 hours whatever the header says, but a short or `no-cache`
    header makes updates arrive on the next visit.
 
-To update the app, run `python3 build.py` and upload the whole folder again.
-Upload `sw.js` last, or all at once.
+To update the app, run `build.py`, commit and push. On another server, upload
+the whole folder again, with `sw.js` last or all at once.
+
+`build.py --no-art` keeps the icons and screenshots as they are. A full build
+renders them again, and even an invisible difference changes the service
+worker's version, which sends every user an update.
 
 ### The app's identity
 
@@ -237,11 +246,15 @@ nothing and the display says what was wrong.
 ## Files
 
     README.md           the user guide
+    HANDOFF.md          state of the project and what to do next
+    CLAUDE.md           rules for Claude Code
+    fonts/              the typefaces the PWA bundles, with their licences
+    requirements.txt    Python packages for the build and the tests
     DEVELOPERS.md       these notes
     dsp.js              the audio engine and sequencer clock
     app.html            markup and styles
     app.js              matrix, controls, layout, storage, text format, installing
-    build.py            builds dist/: the artifact, the single file and the PWA
+    build.py            builds dist/ (the artifact, the single file) and docs/ (the PWA)
     pwa-src/icon.py     draws the app icon as SVG (normal and maskable)
     pwa-src/render.py   renders the PNG icons and the screenshots with Chromium
     pwa-src/sw.js       the service worker; build.py fills in its version and file list
@@ -252,20 +265,18 @@ nothing and the display says what was wrong.
     test/export.py      Playwright: renders WAVs and zips through the buttons
     test/shots.py       screenshots at six window sizes
 
-The five tests after `test/pwa.py` are in the October source package
-(TenoriLoopWeb.zip). The December package has the source and `test/pwa.py`.
-`build.py` needs the two @fontsource packages (`npm pack
-@fontsource/martian-mono @fontsource/saira-semi-condensed`, unpacked) at the
-path set by `FONTS` at its top.
-
 ## Tests
 
     node test/audio.js 48000      # also 44100 and 96000
     node test/engine.js
-    python3 build.py && python3 test/ui.py
-    python3 test/export.py
-    python3 test/shots.py
-    python3 test/pwa.py           # after build.py; serves dist/ on localhost
+    python build.py --no-art      # the tests below use the built files
+    python test/ui.py
+    python test/export.py
+    python test/shots.py
+    python test/pwa.py            # serves the repository on localhost
+
+`python` is the one in `.venv`; CLAUDE.md has the setup. `export.py`, `shots.py`
+and `pwa.py` overwrite committed images in `shots/` and `test/`.
 
 **Audio** (all passing at 44.1, 48 and 96 kHz). Every voice is rendered at five
 pitches from A2 to D6 and its pitch is measured by autocorrelation. The worst
@@ -313,8 +324,8 @@ paths:
 - worst case, 56 s of audio (8 passes at 40 BPM, dense bells, full echo)
   renders in about 4 s.
 
-**Installable app.** 39 checks in Chromium 158, all passing, with `dist/`
-served on a local web server:
+**Installable app.** 36 checks, all passing, with the repository served on a
+local web server:
 
 - Chrome reads the manifest with no errors and reports no installability
   errors; the app's id resolves to `/tenori-loop`, not the site root;
@@ -340,6 +351,8 @@ sideways. Only 360 × 640 scrolls at all.
 **Verified:** everything above, in headless Chromium: Playwright 1.56 for the
 audio, interface, export and layout checks (October), Chromium 158 for the
 installable app (December). The typefaces were served locally both times.
+All of it was run again on 25 December 2026, on Windows with Chromium 161, and
+passed.
 Touch taps and tab changes at phone size.
 
 **Not verified:**
@@ -361,8 +374,7 @@ Touch taps and tab changes at phone size.
 - **The real save dialog.** The zip path was tested against a stand-in that
   follows the published `downloads` contract, not against claude.ai's own
   dialog.
-- **Files from the LÖVE build.** The format was rebuilt from the earlier
-  conversation, not from its source. The field names `swing`, `len`, `echo`
-  and `master` and the highest-row-first order are my reading of it. The
-  parser also accepts `notelen` and `length`, but a LÖVE file with the rows
-  the other way up would load upside down.
+
+**Settled since.** Files from the earlier LÖVE build load correctly: `length`,
+the voice numbers and the row order were checked against a file it wrote, while
+building Tenori·Loop 2 for LÖVE.

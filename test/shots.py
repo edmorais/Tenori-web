@@ -1,21 +1,22 @@
 import sys, json, pathlib
 from playwright.sync_api import sync_playwright
-url = 'file://' + str(pathlib.Path(__file__).resolve().parent.parent / 'TenoriLoop-standalone.html')
+url = (pathlib.Path(__file__).resolve().parent.parent / 'dist' / 'TenoriLoop-standalone.html').as_uri()
 out = pathlib.Path(__file__).resolve().parent.parent / 'shots'
+out.mkdir(exist_ok=True)
 VIEWS = [('desk-1440x900', 1440, 900, 1, False), ('laptop-1280x720', 1280, 720, 1, False),
          ('phone-390x844', 390, 844, 3, True), ('phone-land-844x390', 844, 390, 3, True),
          ('tablet-820x1180', 820, 1180, 2, True), ('small-360x640', 360, 640, 2, True)]
 only = sys.argv[1:] 
 import base64
-FD = pathlib.Path('/tmp/claude-0/-home-claude/4daa7daf-740a-5476-94cd-869e7f3582eb/scratchpad/fonts')
+FD = pathlib.Path(__file__).resolve().parent.parent / 'fonts'
 def face(fam, path, w):
     return "@font-face{font-family:'%s';font-weight:%d;font-display:block;src:url(data:font/woff2;base64,%s) format('woff2')}" % (fam, w, base64.b64encode(path.read_bytes()).decode())
 CSS = ''
 for w in (500, 600, 700):
-    f = next(FD.glob('*saira*/package/files/saira-semi-condensed-latin-%d-normal.woff2' % w))
+    f = FD / ('saira-semi-condensed-latin-%d-normal.woff2' % w)
     CSS += face('Saira Semi Condensed', f, w)
 for w in (400, 600):
-    f = next(FD.glob('*martian*/package/files/martian-mono-latin-%d-normal.woff2' % w))
+    f = FD / ('martian-mono-latin-%d-normal.woff2' % w)
     CSS += face('Martian Mono', f, w)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])

@@ -1,7 +1,8 @@
 # Drives the page the way a person would and checks state, sound and storage.
 import sys, json, pathlib
 from playwright.sync_api import sync_playwright
-url = 'file://' + str(pathlib.Path(__file__).resolve().parent.parent / 'TenoriLoop-standalone.html')
+url = (pathlib.Path(__file__).resolve().parent.parent / 'dist' / 'TenoriLoop-standalone.html').as_uri()
+sys.stdout.reconfigure(encoding='utf-8')     # the messages hold symbols a piped Windows console can't encode
 fails = 0
 def check(ok, what):
     global fails

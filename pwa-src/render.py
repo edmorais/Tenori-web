@@ -13,7 +13,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for src, dst, n, clear in ICONS:
         pg = b.new_page(viewport={'width': n, 'height': n})
-        svg = (PWA / 'icons' / src).read_text().replace('<svg ', '<svg width="%d" height="%d" ' % (n, n), 1)
+        svg = (PWA / 'icons' / src).read_text(encoding='utf-8').replace('<svg ', '<svg width="%d" height="%d" ' % (n, n), 1)
         pg.set_content('<html><body style="margin:0;background:transparent">' + svg + '</body></html>')
         pg.screenshot(path=str(PWA / 'icons' / dst), omit_background=clear)
         pg.close()

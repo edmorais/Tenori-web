@@ -2,7 +2,8 @@
 # Install API, the fallback routes, the service worker and offline use.
 import sys, json, threading, functools, http.server, pathlib, time
 from playwright.sync_api import sync_playwright
-ROOT = pathlib.Path(__file__).resolve().parent.parent / 'dist'
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.stdout.reconfigure(encoding='utf-8')     # the messages hold symbols a piped Windows console can't encode
 fails = 0
 def check(ok, what):
     global fails
@@ -15,7 +16,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(ROOT)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
-APP = BASE + '/pwa/'
+APP = BASE + '/docs/'
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
@@ -29,7 +30,7 @@ with sync_playwright() as p:
     cdp = ctx.new_cdp_session(pg)
     man = cdp.send('Page.getAppManifest')
     parsed = json.loads(man.get('data') or '{}')
-    check(man['url'].endswith('/pwa/manifest.webmanifest') and not man['errors'], 'Chrome reads the manifest with no errors %s' % man['errors'])
+    check(man['url'].endswith('/docs/manifest.webmanifest') and not man['errors'], 'Chrome reads the manifest with no errors %s' % man['errors'])
     mid = (man.get('manifest') or {}).get('id')
     print('        manifest keys from Chrome:', sorted(man.keys()), '| parsed id:', mid)
     check(mid == BASE + '/tenori-loop', 'the app has an identity of its own on the site: %s' % mid)
@@ -128,7 +129,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); pg.goto(APP); pg.wait_for_timeout(300)
     pg.tap('#btInstall'); pg.wait_for_timeout(100)
     check('Add to Home Screen' in pg.inner_text('#rdMsg'), 'iPhone: INSTALL explains the Share menu: ' + pg.inner_text('#rdMsg'))
-    pg.screenshot(path=str(ROOT.parent / 'test' / 'iphone.png'))
+    pg.screenshot(path=str(ROOT / 'test' / 'iphone.png'))
     ctx.close()
     # error answers from the API are explained on the display
     for name, want in (('AbortError', 'cancelled'), ('DataError', "can't be installed")):
@@ -141,7 +142,7 @@ with sync_playwright() as p:
     # ---------------------------------------------------------- the other two builds stay as they were
     for f in ('TenoriLoop-standalone.html',):
         ctx = b.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page()
-        pg.goto(BASE + '/' + f); pg.wait_for_timeout(400)
+        pg.goto(BASE + '/dist/' + f); pg.wait_for_timeout(400)
         regs = pg.evaluate("navigator.serviceWorker.getRegistrations().then(r => r.length)")
         check(not pg.is_visible('#btInstall') and regs == 0, '%s: no INSTALL key and no service worker' % f)
         ctx.close()

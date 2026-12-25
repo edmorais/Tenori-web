@@ -2,33 +2,40 @@
 
     dist/TenoriLoop.html             the Claude artifact (a page fragment, Google Fonts)
     dist/TenoriLoop-standalone.html  one file that opens from disk
-    dist/pwa/                        the installable web app, to upload to a web server
+    docs/                            the installable web app, served by GitHub Pages
 
 Run:  python3 build.py            (everything)
       python3 build.py --no-art   (skip re-rendering icons and screenshots)
+
+Everything in docs/ is generated: a build deletes whatever else is in there.
 """
 import hashlib, json, pathlib, re, shutil, sys, subprocess
 
 D = pathlib.Path(__file__).resolve().parent
 OUT = D / 'dist'
-PWA = OUT / 'pwa'
-FONTS = pathlib.Path('/home/claude/vendor')            # @fontsource packages (npm pack)
+PWA = D / 'docs'               # GitHub Pages serves this folder
+FONTS = D / 'fonts'            # latin WOFF2 files and OFL licences, from @fontsource 5.3.1
 
 NAME = 'Tenori-Loop'
 DESC = ('A light-up 16 × 16 step sequencer: paint notes on a grid of pads and they play back '
         'in a loop. Four layers, six voices, twelve scales, swing, echo and WAV export.')
 THEME, BG = '#171a20', '#0b0d11'
 
-dsp = (D / 'dsp.js').read_text()
-app = (D / 'app.js').read_text()
+# always UTF-8 with LF endings: Windows would otherwise use its own code page
+# and CRLF, which breaks symbols and changes the service worker's version
+def read(path): return path.read_text(encoding='utf-8')
+def write(path, text): path.write_text(text, encoding='utf-8', newline='\n')
+
+dsp = read(D / 'dsp.js')
+app = read(D / 'app.js')
 assert '</script' not in dsp and '</script' not in app
-frag = (D / 'app.html').read_text().replace('/*__DSP__*/', dsp).replace('/*__APP__*/', app)
+frag = read(D / 'app.html').replace('/*__DSP__*/', dsp).replace('/*__APP__*/', app)
 
 OUT.mkdir(exist_ok=True)
-(OUT / 'TenoriLoop.html').write_text(frag)
+write(OUT / 'TenoriLoop.html', frag)
 SKELETON = ('<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
             'body{margin:0}[hidden]{display:none!important}</style>\n')
-(OUT / 'TenoriLoop-standalone.html').write_text(
+write(OUT / 'TenoriLoop-standalone.html',
     '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
     + SKELETON + '</head>\n<body>\n' + frag + '\n</body>\n</html>\n')
@@ -45,13 +52,12 @@ FACES = [('Martian Mono', 'martian-mono', (400, 600)),
          ('Saira Semi Condensed', 'saira-semi-condensed', (500, 600, 700))]
 css = []
 for fam, slug, weights in FACES:
-    pkg = next(FONTS.glob('fontsource-%s-*/package' % slug))
     for w in weights:
         f = '%s-latin-%d-normal.woff2' % (slug, w)
-        shutil.copy(pkg / 'files' / f, PWA / 'fonts' / f)
+        shutil.copy(FONTS / f, PWA / 'fonts' / f)
         css.append("@font-face{font-family:'%s';font-style:normal;font-weight:%d;font-display:swap;"
                    "src:url(fonts/%s) format('woff2')}" % (fam, w, f))
-    shutil.copy(pkg / 'LICENSE', PWA / 'fonts' / ('%s-OFL.txt' % slug))
+    write(PWA / 'fonts' / ('%s-OFL.txt' % slug), read(FONTS / ('%s-OFL.txt' % slug)))
 
 # split the fragment: its <style> goes to the head, its markup to the body
 m = re.match(r'(?s)<title>.*?</title>\n<meta name="description"[^\n]*\n(?:<link[^\n]*\n)*(<style>.*?</style>)\n(.*)', frag)
@@ -80,13 +86,13 @@ head = f'''<!doctype html>
 </head>
 <body>
 '''
-(PWA / 'index.html').write_text(head + markup + '\n</body>\n</html>\n')
+write(PWA / 'index.html', head + markup + '\n</body>\n</html>\n')
 
 # icons and store screenshots are rendered by Chromium from the SVG and the built app
 sys.path.insert(0, str(D / 'pwa-src'))
 import icon
-(PWA / 'icons' / 'icon.svg').write_text(icon.svg('any'))
-(PWA / 'icons' / 'icon-maskable.svg').write_text(icon.svg('maskable'))
+write(PWA / 'icons' / 'icon.svg', icon.svg('any'))
+write(PWA / 'icons' / 'icon-maskable.svg', icon.svg('maskable'))
 if '--no-art' not in sys.argv:
     subprocess.run([sys.executable, str(D / 'pwa-src' / 'render.py'), str(PWA)], check=True)
 
@@ -123,17 +129,17 @@ manifest = {
          'label': 'Tenori-Loop on a phone'},
     ],
 }
-(PWA / 'manifest.webmanifest').write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+write(PWA / 'manifest.webmanifest', json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
 
 # the service worker precaches every file of the app; its version is a hash of
 # them all, so any change to any file makes browsers fetch the new set
 files = sorted(p.relative_to(PWA).as_posix() for p in PWA.rglob('*') if p.is_file() and p.name != 'sw.js')
 h = hashlib.sha256()
 for f in files: h.update(f.encode()); h.update((PWA / f).read_bytes())
-sw_src = (D / 'pwa-src' / 'sw.js').read_text()
+sw_src = read(D / 'pwa-src' / 'sw.js')
 h.update(sw_src.encode())
 # the screenshots are only for the install dialog, so they stay out of the offline copy
 precache = ['./'] + [f for f in files if f != 'index.html' and not f.endswith('-OFL.txt') and not f.startswith('screenshots/')]
-(PWA / 'sw.js').write_text(sw_src.replace("'__VERSION__'", repr(h.hexdigest()[:12]))
-                           .replace('__FILES__', json.dumps(precache, indent=2)))
+write(PWA / 'sw.js', sw_src.replace("'__VERSION__'", repr(h.hexdigest()[:12]))
+                     .replace('__FILES__', json.dumps(precache, indent=2)))
 print('built: artifact %d B, standalone, pwa %d files, version %s' % (len(frag), len(files) + 1, h.hexdigest()[:12]))
