@@ -24,7 +24,7 @@ function run(E, secs) {
   check(Math.abs(d2[0] + d2[1] - 0.25) < 1e-4, 'swing keeps the pair length, so the tempo holds');
 }
 // worst case a user can paint: every cell on every layer, max echo, master 100%
-for (const w of [[0, 1, 2, 3], [4, 4, 4, 4], [5, 5, 5, 5]]) {
+for (const w of [[0, 1, 2, 3], [4, 4, 4, 4], [5, 5, 5, 5], [6, 6, 6, 6], [7, 7, 7, 7], [8, 8, 8, 8], [9, 9, 9, 9]]) {
   const E = D.TenoriEngine(SR, 32);
   E.cells.fill(1); E.wave = w;
   E.message({ type: 'state', P: { playing: true, bpm: 240, echo: 1, master: 1, noteLen: 1 } });
@@ -38,6 +38,19 @@ for (const w of [[0, 1, 2, 3], [4, 4, 4, 4], [5, 5, 5, 5]]) {
   E.message({ type: 'state', P: { playing: true } });
   const r = run(E, 8);
   check(!r.nan && r.peak < 0.9, `typical density (12%): peak ${r.peak.toFixed(3)}`);
+}
+// a Strings note starts from silence, so it must not look like the quietest voice and be taken at once
+{
+  const E = D.TenoriEngine(SR, 4); E.wave = [9, 0, 0, 0]; E.message({ type: 'state', P: { noteLen: 1 } });
+  for (const r of [0, 2, 4]) E.fire(0, r, false);
+  E.wave = [1, 0, 0, 0]; E.fire(0, 6, false); run(E, 0.05); E.fire(0, 7, false);
+  check(E.voices.filter(v => v.active && v.wave === 9).length === 3, 'a new note takes the fading voice, not the Strings still swelling');
+}
+// a long run of short notes ends in true silence, with no voice left hanging
+{
+  const E = D.TenoriEngine(SR, 32); let ok = true;
+  for (let w = 0; w < 10; w++) { E.wave = [w, w, w, w]; for (let r = 0; r < 16; r++) E.fire(0, r, true); run(E, 6); ok = ok && E.voices.every(v => !v.active); }
+  check(ok, 'every voice lets go: none is still active 6 s after its note');
 }
 // stopping keeps voices ringing out, starting again rewinds to step 1
 {

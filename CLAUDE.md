@@ -40,6 +40,9 @@ CPU cost. `export.py`, `shots.py` and `pwa.py` overwrite committed images in
 - The `.tnl` format, the engine's output and the parser's messages are matched
   by the LÖVE port (Tenori·Loop 2). Changing any of them means changing the
   port and its reference files too.
+- A voice's number is stored in pattern files: add new voices at the end of
+  `WAVE_NAMES` and `WAVE_GAIN`, never in between. The LÖVE port has only the
+  first six.
 - `navigator.install()` must be called directly in the click handler.
 - Page features have to survive three hosts: the PWA, a single file opened from
   disk, and a sandboxed claude.ai frame. Wrap storage in try/catch and don't

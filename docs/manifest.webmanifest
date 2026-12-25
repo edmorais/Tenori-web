@@ -2,7 +2,7 @@
   "id": "/tenori-loop",
   "name": "Tenori-Loop",
   "short_name": "Tenori-Loop",
-  "description": "A light-up 16 × 16 step sequencer: paint notes on a grid of pads and they play back in a loop. Four layers, six voices, twelve scales, swing, echo and WAV export.",
+  "description": "A light-up 16 × 16 step sequencer: paint notes on a grid of pads and they play back in a loop. Four layers, ten voices, twelve scales, swing, echo and WAV export.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

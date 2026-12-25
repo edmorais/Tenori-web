@@ -82,7 +82,7 @@ with sync_playwright() as p:
     check(len(cache[1]) >= 15, '%d files kept for offline use' % len(cache[1]))
     ctx.set_offline(True)
     pg.reload(); pg.wait_for_timeout(600)
-    fonts = pg.evaluate("document.fonts.check('600 12px \"Saira Semi Condensed\"') && document.fonts.check('400 12px \"Martian Mono\"')")
+    fonts = pg.evaluate("Promise.all(['600 12px \"Saira Semi Condensed\"', '400 12px \"Martian Mono\"', '15px \"Tenori LCD\"', '32px \"Tenori Seg\"'].map(f => document.fonts.load(f))).then(r => r.every(x => x.length && x[0].status === 'loaded'), () => false)")
     check(pg.is_visible('#grid') and pg.title() == 'Tenori-Loop', 'offline, the app opens from the cache')
     check(fonts, 'offline, both typefaces load from the app folder')
     pg.click('#btPlay'); pg.wait_for_timeout(1200)

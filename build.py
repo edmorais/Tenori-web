@@ -9,7 +9,7 @@ Run:  python3 build.py            (everything)
 
 Everything in docs/ is generated: a build deletes whatever else is in there.
 """
-import hashlib, json, pathlib, re, shutil, sys, subprocess
+import base64, hashlib, json, pathlib, re, shutil, sys, subprocess
 
 D = pathlib.Path(__file__).resolve().parent
 OUT = D / 'dist'
@@ -18,7 +18,7 @@ FONTS = D / 'fonts'            # latin WOFF2 files and OFL licences, from @fonts
 
 NAME = 'Tenori-Loop'
 DESC = ('A light-up 16 × 16 step sequencer: paint notes on a grid of pads and they play back '
-        'in a loop. Four layers, six voices, twelve scales, swing, echo and WAV export.')
+        'in a loop. Four layers, ten voices, twelve scales, swing, echo and WAV export.')
 THEME, BG = '#171a20', '#0b0d11'
 
 # always UTF-8 with LF endings: Windows would otherwise use its own code page
@@ -30,6 +30,12 @@ dsp = read(D / 'dsp.js')
 app = read(D / 'app.js')
 assert '</script' not in dsp and '</script' not in app
 frag = read(D / 'app.html').replace('/*__DSP__*/', dsp).replace('/*__APP__*/', app)
+# the two small display fonts go inside the page, so every build has them offline
+LCD = ''.join("@font-face { font-family: '%s'; src: url(data:font/woff;base64,%s) format('woff'); }\n"
+              % (fam, base64.b64encode((FONTS / f).read_bytes()).decode())
+              for fam, f in (('Tenori LCD', 'tenori-lcd.woff'), ('Tenori Seg', 'tenori-seg.woff')))
+assert '/*__LCD__*/\n' in frag
+frag = frag.replace('/*__LCD__*/\n', LCD)
 
 OUT.mkdir(exist_ok=True)
 write(OUT / 'TenoriLoop.html', frag)
@@ -80,7 +86,6 @@ head = f'''<!doctype html>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="fonts/saira-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/martian-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>{''.join(css)}</style>
 {SKELETON}{style}
 </head>

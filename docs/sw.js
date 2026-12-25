@@ -1,6 +1,6 @@
 // Tenori-Loop service worker: keeps the app on the device so it opens and
 // plays offline. build.py fills in VERSION and FILES.
-const VERSION = '70d38ed35f7f';
+const VERSION = '9ea294e04386';
 const CACHE = 'tenori-loop-' + VERSION;
 const FILES = [
   "./",

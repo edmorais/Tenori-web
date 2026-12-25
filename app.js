@@ -2,7 +2,10 @@
 'use strict';
 // ============================================================== constants
 var GRID = 16, LAYERS = 4, SLOTS = 8;
-var WAVE_NAMES = ['Sine', 'Tri', 'Saw', 'Square', 'Bell', 'Pluck'];
+// New voices go at the end: pattern files store a voice by its number.
+var WAVE_NAMES = ['Sine', 'Tri', 'Saw', 'Square', 'Bell', 'Pluck', 'Keys', 'Wood', 'Organ', 'Strings'];
+var WAVE_HINTS = ['a pure, soft tone', 'mellow and hollow', 'bright and buzzy', 'reedy, like a game console', 'a struck metal bar',
+  'a plucked string', 'an electric piano', 'a marimba bar', 'drawbars, held for the whole note', 'bowed, swells in and holds'];
 var KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 var SCALE_NAMES = ['Major', 'Nat Minor', 'Harm Minor', 'Dorian', 'Phrygian', 'Lydian',
   'Mixolydian', 'Major Pent', 'Minor Pent', 'Blues', 'Whole Tone', 'Chromatic'];
@@ -11,6 +14,7 @@ var LAYER_RGB = LAYER_COL.map(function (h) { return [parseInt(h.substr(1, 2), 16
 var FILE_MAGIC = 'TENORILOOP', FILE_VER = 1;
 var STORE = 'tenori-loop:';
 var COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+var CALM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
 var DSP_SRC = document.getElementById('dsp-src').textContent;
 var T = window.TENORI;   // the same engine runs here for the fallback and the pitch maths
@@ -116,132 +120,62 @@ var displayStep = -1, stepAt = 0, stepLen = 0.125;
 function cellX(c) { return G.pad + c * G.cell; }
 function cellY(r) { return G.pad + (GRID - 1 - r) * G.cell; }
 
-// Pads are drawn once per size into sprites. Each one is a translucent
-// silicone key standing in a well cut into the panel: a dark well, a body
-// with a visible side wall, a frosted top face with a chamfered edge and a
-// satin highlight, and an LED behind it. Lit, the LED shines through the
-// face (white-hot core, coloured falloff), the side wall glows and light
-// spills into the well around the key.
+// The matrix is one sheet of dark glass with a fine grid printed on it. There
+// are no keys: a cell is only an area that senses touch, with a light under it.
+// Each state of a cell is drawn once per size into a sprite.
 function makeSprites(forceCs) {
   var cs = forceCs || Math.max(6, Math.round(G.cell));
   function mk(fn) { var c = document.createElement('canvas'); c.width = cs; c.height = cs; fn(c.getContext('2d')); return c; }
-  function rr(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
-  function mix(c, k, w) { return c.map(function (v) { return Math.round(v * k + 255 * (w || 0)); }).map(function (v) { return Math.min(255, v); }).join(','); }
+  function mix(c, k, w) { return c.map(function (v) { return Math.min(255, Math.round(v * k + 255 * (w || 0))); }).join(','); }
+  var ln = Math.max(1, Math.round(cs * 0.022));                   // the printed line, on the left and top of a cell
+  var l = ln, w = cs - ln, mid = l + w / 2;                       // the light fills the cell, up to the lines
 
-  var wi = cs * 0.035, ws = cs - 2 * wi, wr = ws * 0.24;          // the well
-  var pi = cs * 0.105, ps = cs - 2 * pi, pr = ps * 0.22;          // the key
-  var th = Math.max(1, cs * 0.055);                               // its side wall
-  var face = { l: pi, t: pi - th * 0.35, w: ps, h: ps - th * 0.6 };
-
-  // fine grain for the frosted silicone, shared by every sprite
-  var grain = document.createElement('canvas'); grain.width = cs; grain.height = cs;
-  (function () {
-    var gx = grain.getContext('2d'), im = gx.createImageData(cs, cs), seed = 1234567;
-    for (var i = 0; i < im.data.length; i += 4) {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      var v = seed % 255, on = v & 1;
-      im.data[i] = im.data[i + 1] = im.data[i + 2] = on ? 255 : 0;
-      im.data[i + 3] = (v % 9);
-    }
-    gx.putImageData(im, 0, 0);
-  })();
-
-  function well(x, lit) {
-    rr(x, wi, wi, ws, ws, wr);
-    var g1 = x.createLinearGradient(0, wi, 0, wi + ws);
-    g1.addColorStop(0, '#010203'); g1.addColorStop(1, '#0b0e12');
-    x.fillStyle = g1; x.fill();
-    if (lit) {                                                    // light escaping round the key
-      x.save(); x.clip();
-      var g2 = x.createRadialGradient(cs / 2, cs / 2, ps * 0.3, cs / 2, cs / 2, ws * 0.62);
-      g2.addColorStop(0, 'rgba(' + lit + ',.75)'); g2.addColorStop(1, 'rgba(' + lit + ',0)');
-      x.fillStyle = g2; x.fillRect(0, 0, cs, cs);
-      x.restore();
-    }
-    // the lower lip of the cut catches the room light
-    x.save(); rr(x, wi, wi, ws, ws, wr); x.clip();
-    x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = Math.max(1, cs * 0.02);
-    rr(x, wi, wi - cs * 0.02, ws, ws, wr); x.stroke();
-    x.restore();
+  function glass(x, beat, touched) {
+    x.fillStyle = beat ? '#12161c' : '#0c0f13'; x.fillRect(0, 0, cs, cs);
+    if (touched) { x.fillStyle = 'rgba(200,220,245,.07)'; x.fillRect(ln, ln, cs - ln, cs - ln); }
+    x.fillStyle = 'rgba(150,172,205,.17)'; x.fillRect(0, 0, cs, ln); x.fillRect(0, ln, ln, cs - ln);
+  }
+  function radial(x, r, stops) {
+    var gr = x.createRadialGradient(mid, mid, 0, mid, mid, r);
+    stops.forEach(function (t) { gr.addColorStop(t[0], t[1]); });
+    x.fillStyle = gr;
   }
 
-  function key(x, opt) {                                         // opt: {down, rgb, beat, dim}
-    var dy = opt.down ? th * 0.8 : 0, f = { l: face.l, t: face.t + dy, w: face.w, h: face.h };
-    // body and side wall
-    if (!opt.down) {
-      x.save();
-      if (opt.rgb) { x.shadowColor = 'rgba(' + opt.rgb.join(',') + ',.9)'; x.shadowBlur = cs * 0.12; }
-      else { x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = cs * 0.07; x.shadowOffsetY = th * 0.7; }
-      rr(x, pi, pi, ps, ps, pr);
-      x.fillStyle = opt.rgb ? 'rgb(' + mix(opt.rgb, 0.55) + ')' : '#15181d';
-      x.fill();
-      x.restore();
-      var sw = x.createLinearGradient(0, pi + ps * 0.5, 0, pi + ps);  // side wall shading
-      sw.addColorStop(0, 'rgba(0,0,0,0)'); sw.addColorStop(1, opt.rgb ? 'rgba(0,0,0,.25)' : 'rgba(0,0,0,.5)');
-      rr(x, pi, pi, ps, ps, pr); x.fillStyle = sw; x.fill();
-    }
-    // the top face
-    rr(x, f.l, f.t, f.w, f.h, pr);
-    var cx = f.l + f.w / 2, cy = f.t + f.h * 0.48;
-    if (opt.rgb) {
-      var c = opt.rgb, fg = x.createRadialGradient(cx, cy, 0, cx, cy, f.w * 0.72);
-      fg.addColorStop(0, '#ffffff');
-      fg.addColorStop(0.2, 'rgb(' + mix(c, 0.5, 0.5) + ')');
-      fg.addColorStop(0.55, 'rgb(' + mix(c, 1, 0.06) + ')');
-      fg.addColorStop(1, 'rgb(' + mix(c, 0.72) + ')');
-      x.fillStyle = fg; x.fill();
-    } else {
-      var og = x.createLinearGradient(0, f.t, 0, f.t + f.h);
-      og.addColorStop(0, opt.beat ? '#2f3540' : '#262b33'); og.addColorStop(1, opt.beat ? '#1b1f26' : '#16191e');   // the earlier pads' tones
-      x.fillStyle = og; x.fill();
-      var dif = x.createRadialGradient(cx, cy, 0, cx, cy, f.w * 0.55);  // the frosted diffuser, faintly milky in the middle
-      dif.addColorStop(0, 'rgba(200,215,235,.07)'); dif.addColorStop(1, 'rgba(200,215,235,0)');
-      x.fillStyle = dif; x.fill();
-    }
-    x.save(); rr(x, f.l, f.t, f.w, f.h, pr); x.clip();
-    x.globalAlpha = opt.rgb ? 0.5 : 1; x.drawImage(grain, 0, 0); x.globalAlpha = 1;
-    // satin highlight across the top third
-    var sh = x.createLinearGradient(0, f.t, 0, f.t + f.h * 0.45);
-    sh.addColorStop(0, opt.rgb ? 'rgba(255,255,255,.38)' : 'rgba(255,255,255,.16)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
-    rr(x, f.l + f.w * 0.08, f.t + f.h * 0.04, f.w * 0.84, f.h * 0.4, pr * 0.8); x.fillStyle = sh; x.fill();
-    // pressed keys sit in their own shadow
-    if (opt.down) { var ds = x.createLinearGradient(0, f.t, 0, f.t + f.h * 0.3); ds.addColorStop(0, 'rgba(0,0,0,.35)'); ds.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = ds; x.fillRect(0, 0, cs, cs); }
-    x.restore();
-    // chamfer: lit along the top, shaded along the bottom
-    var ch = x.createLinearGradient(0, f.t, 0, f.t + f.h);
-    ch.addColorStop(0, opt.rgb ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.22)');
-    ch.addColorStop(0.5, 'rgba(255,255,255,0)'); ch.addColorStop(1, 'rgba(0,0,0,.35)');
-    x.lineWidth = Math.max(1, cs * 0.028); rr(x, f.l + x.lineWidth / 2, f.t + x.lineWidth / 2, f.w - x.lineWidth, f.h - x.lineWidth, pr); x.strokeStyle = ch; x.stroke();
-  }
-
-  var spr = { cs: cs, off: [], offDown: [], on: [], onDown: [], dim: [], ghost: [], hot: [], glow: [] };
+  var spr = { cs: cs, off: [], offDown: [], on: [], onDown: [], dim: [], ghost: [], hot: [], glow: [], halo: [], rim: [] };
   for (var k = 0; k < 2; k++) {
-    spr.off.push(mk(function (x) { well(x, null); key(x, { beat: k }); }));
-    spr.offDown.push(mk(function (x) { well(x, null); key(x, { beat: k, down: true }); }));
+    spr.off.push(mk(function (x) { glass(x, k, false); }));
+    spr.offDown.push(mk(function (x) { glass(x, k, true); }));
   }
   LAYER_RGB.forEach(function (c) {
     var rgb = c.join(',');
-    spr.on.push(mk(function (x) { well(x, rgb); key(x, { rgb: c }); }));
-    spr.onDown.push(mk(function (x) { well(x, rgb); key(x, { rgb: c, down: true }); }));
-    // a muted layer's notes: the LED barely on behind the frosting
+    function lit(boost) { return function (x) {
+      glass(x, 0, false);
+      radial(x, w * 0.75, [[0, 'rgb(' + mix(c, 0.72 - boost, 0.28 + boost) + ')'], [0.6, 'rgb(' + rgb + ')'], [1, 'rgb(' + mix(c, 0.86) + ')']]);
+      x.fillRect(l, l, w, w);
+    }; }
+    spr.on.push(mk(lit(0)));
+    spr.onDown.push(mk(lit(0.25)));
+    // a muted layer's notes: only their outline
     spr.dim.push(mk(function (x) {
-      well(x, null); key(x, { beat: 0 });
-      var g1 = x.createRadialGradient(cs / 2, cs * 0.47, 0, cs / 2, cs * 0.47, ps * 0.42);
-      g1.addColorStop(0, 'rgba(' + rgb + ',.55)'); g1.addColorStop(1, 'rgba(' + rgb + ',0)');
-      x.fillStyle = g1; x.fillRect(0, 0, cs, cs);
+      glass(x, 0, false);
+      x.fillStyle = 'rgba(' + rgb + ',.13)'; x.fillRect(l, l, w, w);
+      x.lineWidth = ln; x.strokeStyle = 'rgba(' + rgb + ',.5)'; x.strokeRect(l + ln / 2, l + ln / 2, w - ln, w - ln);
     }));
-    // another layer's note, seen through an unlit key: a soft coloured glint
+    // another layer's note: a small square of its colour
     spr.ghost.push(mk(function (x) {
-      var g1 = x.createRadialGradient(cs / 2, cs * 0.47, 0, cs / 2, cs * 0.47, ps * 0.26);
-      g1.addColorStop(0, 'rgba(' + rgb + ',.9)'); g1.addColorStop(0.4, 'rgba(' + rgb + ',.45)'); g1.addColorStop(1, 'rgba(' + rgb + ',0)');
-      x.fillStyle = g1; x.fillRect(0, 0, cs, cs);
+      radial(x, w * 0.42, [[0, 'rgba(' + rgb + ',.4)'], [1, 'rgba(' + rgb + ',0)']]); x.fillRect(l, l, w, w);
+      var q = Math.max(2, Math.round(w * 0.24)), o = Math.round(mid - q / 2);
+      x.fillStyle = 'rgb(' + rgb + ')'; x.fillRect(o, o, q, q);
     }));
-    // the flash when a note sounds: added on top, so the core blows out to white
+    // the flash when a note sounds: added on top, so the middle blows out to white
     spr.hot.push(mk(function (x) {
-      rr(x, face.l, face.t, face.w, face.h, pr); x.save(); x.clip();
-      var g1 = x.createRadialGradient(cs / 2, cs * 0.47, 0, cs / 2, cs * 0.47, ps * 0.7);
-      g1.addColorStop(0, 'rgba(255,255,255,.95)'); g1.addColorStop(0.3, 'rgba(' + mix(c, 0.7, 0.3) + ',.7)'); g1.addColorStop(1, 'rgba(' + rgb + ',.15)');
-      x.fillStyle = g1; x.fillRect(0, 0, cs, cs); x.restore();
+      radial(x, w * 0.75, [[0, 'rgba(255,255,255,.9)'], [0.5, 'rgba(' + mix(c, 0.6, 0.4) + ',.6)'], [1, 'rgba(' + rgb + ',.25)']]);
+      x.fillRect(l, l, w, w);
+    }));
+    // the cell under the mouse
+    spr.rim.push(mk(function (x) {
+      x.fillStyle = 'rgba(' + rgb + ',.12)'; x.fillRect(l, l, w, w);
+      x.lineWidth = ln; x.strokeStyle = 'rgba(' + rgb + ',.9)'; x.strokeRect(l + ln / 2, l + ln / 2, w - ln, w - ln);
     }));
     var gs = cs * 3;
     var gc = document.createElement('canvas'); gc.width = gs; gc.height = gs;
@@ -249,6 +183,12 @@ function makeSprites(forceCs) {
     gg.addColorStop(0, 'rgba(' + rgb + ',.6)'); gg.addColorStop(0.3, 'rgba(' + rgb + ',.22)'); gg.addColorStop(1, 'rgba(' + rgb + ',0)');
     gx.fillStyle = gg; gx.fillRect(0, 0, gs, gs);
     spr.glow.push(gc);
+    // the glow round a lit cell: square like the cell, strongest at its edge
+    var hc = document.createElement('canvas'); hc.width = gs; hc.height = gs;
+    var hx = hc.getContext('2d');
+    hx.fillStyle = 'rgb(' + rgb + ')'; hx.shadowColor = 'rgb(' + rgb + ')'; hx.shadowBlur = cs * 0.75;
+    hx.fillRect(cs + l, cs + l, w, w);
+    spr.halo.push(hc);
   });
   G.spr = spr;
 }
@@ -261,8 +201,8 @@ function sizeGrid() {
   if (side === G.side && dpr === G.dpr) return;
   G.side = side; G.dpr = dpr;
   cv.width = side; cv.height = side;
-  G.pad = side * 0.035;
-  G.cell = (side - 2 * G.pad) / GRID;
+  G.cell = Math.floor(side * 0.93 / GRID);        // whole pixels, so the printed lines stay sharp
+  G.pad = Math.floor((side - G.cell * GRID) / 2);
   makeSprites();
 }
 
@@ -272,50 +212,83 @@ function rootRows() {
   return rows;
 }
 
-function drawGrid(now) {
-  if (!G.spr) return;
-  var s = G.side, cs = G.cell, spr = G.spr, d = spr.cs;
-  g.globalCompositeOperation = 'source-over';
-  var bg = g.createLinearGradient(0, 0, 0, s);
-  bg.addColorStop(0, '#0c0f13'); bg.addColorStop(1, '#07090c');
-  g.fillStyle = bg; g.fillRect(0, 0, s, s);
+// The board at rest: the glass, its printing and all 256 cells. It is kept in
+// a canvas of its own and drawn again only when something on it changes, so a
+// frame costs one copy plus whatever is sounding.
+var board = document.createElement('canvas'), boardKey = '', boardSpr = null, boardCells = new Uint8Array(LAYERS * GRID * GRID);
+function boardStale() {
+  var key = G.side + ' ' + curLayer + ' ' + S.mute.join('') + ' ' + S.P.scaleIdx, stale = false;
+  for (var pid in pointers) key += ' ' + pointers[pid].c + ',' + pointers[pid].r;
+  if (key !== boardKey || boardSpr !== G.spr) { boardKey = key; boardSpr = G.spr; stale = true; }
+  for (var i = 0; i < boardCells.length; i++) if (boardCells[i] !== S.cells[i]) { boardCells.set(S.cells); return true; }
+  return stale;
+}
+function drawBoard() {
+  var s = G.side, cs = G.cell, spr = G.spr, cur = curLayer, c, r, L;
+  if (board.width !== s) { board.width = s; board.height = s; }
+  var b = board.getContext('2d');
+  b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
+  var bg = b.createLinearGradient(0, 0, 0, s);
+  bg.addColorStop(0, '#0a0c10'); bg.addColorStop(1, '#08090c');
+  b.fillStyle = bg; b.fillRect(0, 0, s, s);
 
-  // silkscreen: a tick over every beat, a dot beside every root row
-  g.fillStyle = 'rgba(123,134,154,.55)';
-  for (var c = 0; c < GRID; c += 4) g.fillRect(cellX(c) + cs * 0.1, G.pad * 0.38, cs * 0.8, Math.max(1, G.pad * 0.12));
-  g.fillStyle = 'rgba(87,224,200,.8)';
-  rootRows().forEach(function (r) { g.beginPath(); g.arc(G.pad * 0.5, cellY(r) + cs / 2, Math.max(1.2, G.pad * 0.13), 0, Math.PI * 2); g.fill(); });
+  // printed on the glass: a tick over every step, brighter on the beat, and a dot beside every root row
+  for (c = 0; c < GRID; c++) { b.fillStyle = c % 4 ? 'rgba(123,134,154,.22)' : 'rgba(150,162,184,.75)'; tick(b, c); }
+  b.fillStyle = 'rgba(87,224,200,.8)';
+  rootRows().forEach(function (r) { b.beginPath(); b.arc(G.pad * 0.5, cellY(r) + cs / 2, Math.max(1.2, G.pad * 0.13), 0, Math.PI * 2); b.fill(); });
 
-  var ph = displayStep;
-
-  var cur = curLayer, glowList = [], held = {};
+  var held = {}, lit = [];
   for (var pid in pointers) held[pointers[pid].c * GRID + pointers[pid].r] = 1;
   for (c = 0; c < GRID; c++) {
-    var x = cellX(c), beat = (c % 4 === 0) ? 1 : 0;
-    for (var r = 0; r < GRID; r++) {
-      var y = cellY(r), down = held[c * GRID + r];
-      var on = S.cells[ci(cur, c, r)];
-      if (on && S.mute[cur]) g.drawImage(spr.dim[cur], x, y, cs, cs);
-      else if (on) g.drawImage(down ? spr.onDown[cur] : spr.on[cur], x, y, cs, cs);
-      else {
-        g.drawImage(down ? spr.offDown[beat] : spr.off[beat], x, y, cs, cs);
-        for (var L = 0; L < LAYERS; L++) if (L !== cur && S.cells[ci(L, c, r)] && !S.mute[L]) { g.globalAlpha = 0.55; g.drawImage(spr.ghost[L], x, y, cs, cs); g.globalAlpha = 1; break; }
-      }
-      for (L = 0; L < LAYERS; L++) {
-        var f = flash[ci(L, c, r)];
-        if (f > 0.02) glowList.push(L, c, r, f);
-      }
+    var beat = (c % 4 === 0) ? 1 : 0;
+    for (r = 0; r < GRID; r++) {
+      var x = cellX(c), y = cellY(r), down = held[c * GRID + r], on = S.cells[ci(cur, c, r)];
+      if (on && S.mute[cur]) { b.drawImage(spr.dim[cur], x, y, cs, cs); continue; }
+      if (on) { lit.push(x, y, down ? 1 : 0); continue; }
+      b.drawImage(down ? spr.offDown[beat] : spr.off[beat], x, y, cs, cs);
+      for (L = 0; L < LAYERS; L++) if (L !== cur && S.cells[ci(L, c, r)] && !S.mute[L]) { b.globalAlpha = 0.6; b.drawImage(spr.ghost[L], x, y, cs, cs); b.globalAlpha = 1; break; }
     }
   }
-  // the playhead lights the column from behind
-  if (ph >= 0 && S.P.playing) {
-    g.globalCompositeOperation = 'lighter';
-    var col = g.createLinearGradient(cellX(ph), 0, cellX(ph) + cs, 0);
-    col.addColorStop(0, 'rgba(170,210,255,0)'); col.addColorStop(0.5, 'rgba(170,210,255,.07)'); col.addColorStop(1, 'rgba(170,210,255,0)');
-    g.fillStyle = col; g.fillRect(cellX(ph), G.pad * 0.7, cs, s - G.pad * 1.4);
+  // a heavier line on every beat, and the two edges the cells don't draw
+  var ln = Math.max(1, Math.round(cs * 0.022)), end = cs * GRID;
+  b.fillStyle = 'rgba(165,188,222,.24)';
+  for (c = 0; c <= GRID; c += 4) b.fillRect(G.pad + c * cs, G.pad, ln, end);
+  b.fillStyle = 'rgba(150,172,205,.17)'; b.fillRect(G.pad, G.pad + end, end + ln, ln);
+  // lit cells glow: a halo close to the edge, and fainter light further out.
+  // 'screen' keeps a crowded pattern from washing out.
+  b.globalCompositeOperation = 'screen';
+  for (var i = 0; i < lit.length; i += 3) {
+    b.globalAlpha = 0.6; b.drawImage(spr.halo[cur], lit[i] - cs, lit[i + 1] - cs, cs * 3, cs * 3);
+    b.globalAlpha = 0.3; b.drawImage(spr.glow[cur], lit[i] - cs, lit[i + 1] - cs, cs * 3, cs * 3);
   }
+  b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1;
+  for (i = 0; i < lit.length; i += 3) b.drawImage(lit[i + 2] ? spr.onDown[cur] : spr.on[cur], lit[i], lit[i + 1], cs, cs);
+}
+function tick(x, c) { x.fillRect(cellX(c) + G.cell * 0.14, G.pad * 0.38, G.cell * 0.72, Math.max(1, G.pad * 0.13)); }
+
+function drawPlayhead(c, k) {                    // the column lights up from behind
+  g.globalAlpha = k; g.fillStyle = 'rgba(165,200,245,.11)'; g.fillRect(cellX(c), G.pad, G.cell, G.cell * GRID);
+  g.fillStyle = '#9ff5e4'; g.shadowColor = '#57e0c8'; g.shadowBlur = G.pad * 0.5; tick(g, c); g.shadowBlur = 0;
+  g.globalAlpha = 1;
+}
+
+function drawGrid(now) {
+  if (!G.spr) return;
+  var cs = G.cell, spr = G.spr, cur = curLayer, glowList = [], L, c, r;
+  if (boardStale()) drawBoard();
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.drawImage(board, 0, 0);
+  for (var q = 0; q < flash.length; q++) if (flash[q] > 0.02) glowList.push(q >> 8, (q >> 4) & 15, q & 15, flash[q]);
 
   g.globalCompositeOperation = 'lighter';
+  if (displayStep >= 0 && S.P.playing) {
+    // the column just left fades over the step, like a phosphor
+    var fade = 1 - (now - stepAt) / (1000 * stepLen);
+    if (fade > 0 && !CALM.matches) drawPlayhead((displayStep + GRID - 1) % GRID, fade * 0.45);
+    drawPlayhead(displayStep, 1);
+  }
+  if (hover && !S.cells[ci(cur, hover[0], hover[1])]) g.drawImage(spr.rim[cur], cellX(hover[0]), cellY(hover[1]), cs, cs);
+
   for (var i = 0; i < glowList.length; i += 4) {
     var gl = glowList[i], gc = glowList[i + 1], gr = glowList[i + 2], gf = glowList[i + 3];
     var gx = cellX(gc) + cs / 2, gy = cellY(gr) + cs / 2, gsz = cs * 3 * (0.75 + 0.25 * gf);
@@ -324,7 +297,12 @@ function drawGrid(now) {
     if (gl === cur) { g.globalAlpha = Math.min(1, gf) * 0.7; g.drawImage(spr.hot[gl], cellX(gc), cellY(gr), cs, cs); }
     else { g.globalAlpha = Math.min(1, gf) * 0.8; g.drawImage(spr.ghost[gl], cellX(gc) - cs * 0.25, cellY(gr) - cs * 0.25, cs * 1.5, cs * 1.5); }
   }
-  g.lineWidth = Math.max(1, cs * 0.06);
+  // the glass glows where a finger rests on it, exactly under the finger
+  for (var id in touches) {
+    var tc = touches[id], ts = cs * 5;
+    g.globalAlpha = tc.life * 0.75; g.drawImage(spr.glow[tc.L], tc.x - ts / 2, tc.y - ts / 2, ts, ts);
+  }
+  g.lineWidth = Math.max(1, cs * 0.04);
   for (i = 0; i < ripples.length; i++) {
     var rp = ripples[i];
     g.globalAlpha = rp.life * 0.7;
@@ -336,12 +314,22 @@ function drawGrid(now) {
 }
 
 function spawnRipple(L, c, r) {
+  if (CALM.matches) return;
   if (ripples.length > 120) ripples.shift();
   ripples.push({ L: L, x: cellX(c) + G.cell / 2, y: cellY(r) + G.cell / 2, rad: G.cell * 0.3, life: 1 });
 }
 
 // ================================================================== painting
-var pointers = {};
+var touches = {};                     // where each finger is, and the glow it leaves for a moment
+function track(ev) {
+  var r = cv.getBoundingClientRect(), k = G.side / r.width;
+  touches[ev.pointerId] = { x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * k, L: curLayer, life: 1 };
+}
+var pointers = {}, hover = null;      // hover: the cell under the mouse, or being painted
+function setHover(hit) {
+  if (hit === hover || (hit && hover && hit[0] === hover[0] && hit[1] === hover[1])) return;
+  hover = hit; updateNote();
+}
 function cellAt(ev) {
   var rect = cv.getBoundingClientRect();
   var x = (ev.clientX - rect.left) * (G.side / rect.width), y = (ev.clientY - rect.top) * (G.side / rect.height);
@@ -364,12 +352,14 @@ cv.addEventListener('pointerdown', function (ev) {
   try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
   var v = S.cells[ci(curLayer, hit[0], hit[1])] ? 0 : 1;
   pointers[ev.pointerId] = { v: v, c: hit[0], r: hit[1] };
+  setHover(hit); track(ev);
   if (paint(hit[0], hit[1], v)) changed();
 });
 cv.addEventListener('pointermove', function (ev) {
-  var p = pointers[ev.pointerId];
+  var p = pointers[ev.pointerId], hit = cellAt(ev);
+  if (p || ev.pointerType === 'mouse') setHover(hit);
   if (!p) return;
-  var hit = cellAt(ev);
+  track(ev);
   if (!hit || (hit[0] === p.c && hit[1] === p.r)) return;
   // walk the cells between the last sample and this one, so a fast drag leaves no gaps
   var dc = hit[0] - p.c, dr = hit[1] - p.r, n = Math.max(Math.abs(dc), Math.abs(dr)), any = false;
@@ -377,7 +367,8 @@ cv.addEventListener('pointermove', function (ev) {
   p.c = hit[0]; p.r = hit[1];
   if (any) changed();
 });
-function endPointer(ev) { delete pointers[ev.pointerId]; }
+function endPointer(ev) { delete pointers[ev.pointerId]; if (ev.pointerType !== 'mouse') setHover(null); }
+cv.addEventListener('pointerleave', function () { setHover(null); });
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
 cv.addEventListener('lostpointercapture', endPointer);
@@ -392,7 +383,11 @@ var WAVE_ICONS = [
   'M2 12 L13 2 L13 12 L24 2 L24 12 L28 8',
   'M2 12 L2 2 L10 2 L10 12 L18 12 L18 2 L26 2 L26 12',
   'M11 11 C11 4 12 2 15 2 C18 2 19 4 19 11 L21 12 L9 12 Z M14 13 L16 13',
-  'M2 7 C4 1 6 1 7 7 S10 12 11 7 S14 4 15 7 S18 9 19 7 S22 6 23 7 L28 7'
+  'M2 7 C4 1 6 1 7 7 S10 12 11 7 S14 4 15 7 S18 9 19 7 S22 6 23 7 L28 7',
+  'M5 2 H25 V12 H5 Z M11.7 12 V8.4 M18.3 12 V8.4 M10 2 V8.4 H13.4 V2 M16.6 2 V8.4 H20 V2',
+  'M4 1.5 H7.4 V12.5 H4 Z M10.2 2.7 H13.6 V11.3 H10.2 Z M16.4 3.9 H19.8 V10.1 H16.4 Z M22.6 5 H26 V9 H22.6 Z',
+  'M5 12.5 V7 M9 12.5 V4.5 M13 12.5 V2 M17 12.5 V2 M21 12.5 V4.5 M25 12.5 V7 M3 12.5 H27',
+  'M3 7 C3 3.4 5.4 2 8 2.4 C10.2 2.8 10 4.8 11.6 4.8 C13 4.8 13 2.8 15 2.8 C17.6 2.8 19 4.8 19 7 C19 9.2 17.6 11.2 15 11.2 C13 11.2 13 9.2 11.6 9.2 C10 9.2 10.2 11.2 8 11.6 C5.4 12 3 10.6 3 7 Z M14 7 H28 M26 5.2 V8.8'
 ];
 
 function buildLayers() {
@@ -400,7 +395,7 @@ function buildLayers() {
   for (var L = 0; L < LAYERS; L++) {
     var b = document.createElement('button');
     b.className = 'key lkey'; b.dataset.l = L; b.style.setProperty('--lc', LAYER_COL[L]);
-    b.innerHTML = '<span class="leds"><span class="led m"></span><span class="led s" style="--lc:' + LAYER_COL[L] + '"></span></span><span class="num">' + (L + 1) + '</span><span class="sub"></span>';
+    b.innerHTML = '<span class="leds"><span class="led m"></span><span class="led s" style="--lc:' + LAYER_COL[L] + '"></span></span><span class="num">' + (L + 1) + '</span><span class="sub"></span><span class="bar"><i></i></span>';
     b.title = 'Layer ' + (L + 1) + ' (' + (L + 1) + '). Tap the selected layer again to mute it.';
     b.addEventListener('click', (function (L) { return function () {
       if (L === curLayer) { toggleMute(); return; }
@@ -418,7 +413,7 @@ function buildWaves() {
   var box = $('waves'); box.innerHTML = '';
   WAVE_NAMES.forEach(function (n, w) {
     var b = document.createElement('button');
-    b.className = 'key wkey'; b.dataset.w = w;
+    b.className = 'key wkey'; b.dataset.w = w; b.title = n + ': ' + WAVE_HINTS[w];
     b.innerHTML = '<span class="led"></span><svg viewBox="0 0 30 14" aria-hidden="true"><path d="' + WAVE_ICONS[w] + '"/></svg>' + n;
     b.addEventListener('click', function () { S.wave[curLayer] = w; changed(); syncUI(); audition(curLayer, 7); });
     box.appendChild(b);
@@ -478,10 +473,11 @@ function fader(id, get, set) {
     if (v !== Math.round(get())) { set(v); changed(); show(); updateReadout(); }
   }
   var drag = null;
-  el.addEventListener('pointerdown', function (e) { ensureAudio(); drag = e.pointerId; try { el.setPointerCapture(e.pointerId); } catch (x) {} fromX(e.clientX); e.preventDefault(); });
+  el.addEventListener('pointerdown', function (e) { ensureAudio(); drag = e.pointerId; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (x) {} fromX(e.clientX); e.preventDefault(); });
   el.addEventListener('pointermove', function (e) { if (drag === e.pointerId) fromX(e.clientX); });
-  el.addEventListener('pointerup', function () { drag = null; });
-  el.addEventListener('pointercancel', function () { drag = null; });
+  function drop() { drag = null; el.classList.remove('drag'); }
+  el.addEventListener('pointerup', drop);
+  el.addEventListener('pointercancel', drop);
   el.addEventListener('keydown', function (e) {
     var d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
     if (e.key === 'Home') d = min - get(); if (e.key === 'End') d = max - get();
@@ -537,20 +533,33 @@ function scaleNoteNames() {
   return steps.map(function (s) { return KEY_NAMES[(S.P.keyRoot + s) % 12]; }).join(' · ');
 }
 function updateReadout() {
-  $('rdMain').innerHTML = '<b>' + KEY_NAMES[S.P.keyRoot] + '</b> ' + SCALE_NAMES[S.P.scaleIdx].toUpperCase() +
-    ' <span class="ann' + (S.P.playing ? ' on' : '') + '">▶</span> <span>L' + (curLayer + 1) + ' ' + WAVE_NAMES[S.wave[curLayer]].toUpperCase() + '</span>' +
-    (S.mute[curLayer] ? ' <span style="color:var(--mute)">MUTE</span>' : '');
+  $('rdMain').innerHTML = '<b>' + KEY_NAMES[S.P.keyRoot] + '</b> ' + SCALE_NAMES[S.P.scaleIdx].toUpperCase();
+  $('rdVoice').innerHTML = 'L' + (curLayer + 1) + ' <b>' + WAVE_NAMES[S.wave[curLayer]].toUpperCase() + '</b>' +
+    (S.mute[curLayer] ? ' <span class="muted">MUTE</span>' : '');
   $('rdBpm').textContent = Math.round(S.P.bpm);
-  $('rdStep').textContent = 'STEP ' + (displayStep >= 0 && S.P.playing ? String(displayStep + 1).padStart(2, '0') : '--') + '/16';
-  var m = $('rdMsg'), now = performance.now(), msg = '', bad = false;
+  $('rdStep').innerHTML = '<span class="ann' + (S.P.playing ? ' on' : '') + '">▶</span><i>STEP </i>' +
+    (displayStep >= 0 && S.P.playing ? String(displayStep + 1).padStart(2, '0') : '--') + '/16';
+  var m = $('rdMsg'), now = performance.now(), msg = '', bad = false, hint = false;
   if (now < toastT) { msg = toastMsg; bad = toastBad; }
-  else if (!A.ctx) msg = 'PRESS PLAY';
+  else if (!A.ctx) { msg = 'PRESS PLAY'; hint = true; }
   else if (A.ctx.state !== 'running') msg = 'TAP TO WAKE AUDIO';
-  m.textContent = msg; m.className = 'rd-msg' + (bad ? ' bad' : '');
+  if (m.textContent !== msg) m.textContent = msg;       // a live region: only speak when it changes
+  m.className = 'rd-msg' + (bad ? ' bad' : '');
+  // a message takes the whole line; the standing hint leaves the voice in view
+  $('rdSub').className = 'rd-sub' + (msg ? hint ? ' hint' : ' msg' : '');
   syncExport();
 }
 
+// the note under the mouse, or under the finger while painting
+function updateNote() {
+  if (!hover) { $('rdNote').textContent = ''; return; }
+  var steps = T.SCALE_STEPS[S.P.scaleIdx], n = steps.length, r = hover[1];
+  $('rdNote').textContent = noteName(T.BASE_MIDI + S.P.keyRoot + S.oct[curLayer] * 12 + steps[r % n] + 12 * Math.floor(r / n));
+}
+
 function syncTabs() {
+  var order = ['voice', 'scale', 'mix', 'file'];
+  $('tabs').style.setProperty('--tab', Math.max(0, order.indexOf(curTab)));
   document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === curTab ? 'true' : 'false'); });
   document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('on', p.dataset.tab === curTab); });
 }
@@ -561,12 +570,13 @@ function syncUI() {
     b.classList.toggle('latched', L === curLayer);
     b.querySelector('.led.s').classList.toggle('on', L === curLayer);
     b.querySelector('.led.m').classList.toggle('on', !!S.mute[L]);
+    b.classList.toggle('is-muted', !!S.mute[L]);
     b.querySelector('.sub').textContent = WAVE_NAMES[S.wave[L]].toUpperCase() + (S.oct[L] ? ' ' + (S.oct[L] > 0 ? '+' : '') + S.oct[L] : '');
     b.setAttribute('aria-pressed', L === curLayer ? 'true' : 'false');
   });
   $('btMute').classList.toggle('lit', !!S.mute[curLayer]);
   $('btMute').setAttribute('aria-pressed', S.mute[curLayer] ? 'true' : 'false');
-  device.style.setProperty('--lc', LAYER_COL[curLayer]);
+  document.documentElement.style.setProperty('--accent', LAYER_COL[curLayer]);
   document.querySelectorAll('.wkey').forEach(function (b) {
     var on = +b.dataset.w === S.wave[curLayer];
     b.classList.toggle('latched', on); b.classList.toggle('lit', on);
@@ -581,9 +591,10 @@ function syncUI() {
   $('btPlay').classList.toggle('lit', S.P.playing);
   $('btPlay').setAttribute('aria-pressed', S.P.playing ? 'true' : 'false');
   $('playLabel').textContent = S.P.playing ? 'STOP' : 'PLAY';
+  $('playIcon').setAttribute('d', S.P.playing ? 'M4 4 H12 V12 H4 Z' : 'M5 3 L13 8 L5 13 Z');
   for (var k in faders) faders[k]();
   syncSlots();
-  updateReadout();
+  updateReadout(); updateNote();
 }
 function noteName(m) { return KEY_NAMES[m % 12] + (Math.floor(m / 12) - 1); }
 
@@ -869,8 +880,8 @@ function exportName() {
 function exportSeconds() { return EX.loops * loopFrames(1); }
 function syncExport() {
   $('loopsVal').textContent = EX.loops + '×';
-  $('btRingOut').classList.toggle('latched', !EX.seamless); $('btRingOut').classList.toggle('lit', !EX.seamless);
-  $('btSeamless').classList.toggle('latched', EX.seamless); $('btSeamless').classList.toggle('lit', EX.seamless);
+  $('btRingOut').classList.toggle('lit', !EX.seamless);
+  $('btSeamless').classList.toggle('lit', EX.seamless);
   $('btRingOut').setAttribute('aria-pressed', !EX.seamless ? 'true' : 'false');
   $('btSeamless').setAttribute('aria-pressed', EX.seamless ? 'true' : 'false');
   $('btWav').classList.toggle('lit', EX.busy); $('btWav').disabled = EX.busy;
@@ -978,10 +989,21 @@ function layout() {
     m = Math.min(H - 20 - padV, (Math.min(W, 1240) - 2 * gut - 2 * devPad - gap) * 0.6);
   } else {
     var top = 64;
-    m = Math.min(H - 24 - padV - top - gap, Math.min(W, 1500) - 2 * gut - 2 * devPad - gap - 480, 920);
+    m = Math.min(H - 24 - padV - top - gap, Math.min(W, 1600) - 2 * gut - 2 * devPad - gap - 480, 920);
   }
   device.style.setProperty('--m', Math.max(220, Math.floor(m)) + 'px');
+  var panels = document.querySelector('.panels');
+  panels.style.minHeight = '';
   if (mode === 'port') {
+    // The pages differ in height, and the case is centred, so changing page
+    // used to move the grid. Every page gets the room of the tallest that fits.
+    var tall = {};
+    document.querySelectorAll('.panel').forEach(function (p) {
+      var was = p.classList.contains('on'); p.classList.add('on');
+      tall[p.dataset.tab] = p.offsetHeight; p.classList.toggle('on', was);
+    });
+    var room = Math.max(tall.voice, tall.scale, tall.mix);
+    panels.style.minHeight = room + 'px';
     // give back the few pixels that would push the deck past the screen,
     // but never shrink the matrix below 85% of the column
     var floor = Math.floor(document.querySelector('.bezel').getBoundingClientRect().width * 0.85);
@@ -992,6 +1014,8 @@ function layout() {
       if (real <= floor) break;
       device.style.setProperty('--m', Math.max(floor, Math.floor(real - over)) + 'px');
     }
+    var spare = H - device.offsetHeight - 16;
+    if (tall.file > room && spare > 0) panels.style.minHeight = Math.min(tall.file, room + spare) + 'px';
   }
   requestAnimationFrame(sizeGrid);
 }
@@ -1001,28 +1025,39 @@ window.addEventListener('load', layout);
 if (window.ResizeObserver) new ResizeObserver(function () { sizeGrid(); }).observe(cv);
 
 // ================================================================== frame loop
-var sc = $('scope'), sg = sc.getContext('2d'), scopeBuf = null, lastT = performance.now();
+var sc = $('scope'), sg = sc.getContext('2d'), scopeBuf = null, scopePk = 0, lastT = performance.now();
+var playLed = $('btPlay').querySelector('.led'), bars = [];
 function drawScope() {
   var r = sc.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (!r.width) return;                              // a message has the line
   var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
   if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
-  sg.clearRect(0, 0, w, h);
-  sg.strokeStyle = 'rgba(87,224,200,.25)'; sg.lineWidth = 1;
+  // the last trace fades like a phosphor instead of vanishing
+  sg.globalCompositeOperation = 'destination-out'; sg.fillStyle = 'rgba(0,0,0,.42)'; sg.fillRect(0, 0, w, h);
+  sg.globalCompositeOperation = 'source-over';
+  sg.strokeStyle = 'rgba(87,224,200,.12)'; sg.lineWidth = 1;
   sg.beginPath(); sg.moveTo(0, h / 2); sg.lineTo(w, h / 2); sg.stroke();
   if (!A.analyser) return;
   if (!scopeBuf) scopeBuf = new Float32Array(A.analyser.fftSize);
   A.analyser.getFloatTimeDomainData(scopeBuf);
-  var n = scopeBuf.length, st = 0;
+  var n = scopeBuf.length, st = 0, pk = 0;
+  for (var j = 0; j < n; j++) pk = Math.max(pk, Math.abs(scopeBuf[j]));
+  scopePk = Math.max(pk, scopePk * 0.97, 0.001);
+  var gain = Math.min(7, 0.44 / scopePk);            // quiet patterns still draw a shape
   for (var i = 1; i < n / 2; i++) if (scopeBuf[i - 1] < 0 && scopeBuf[i] >= 0) { st = i; break; }   // trigger on a rising zero
   sg.strokeStyle = '#57e0c8'; sg.lineWidth = Math.max(1, dpr); sg.shadowColor = '#57e0c8'; sg.shadowBlur = 4 * dpr;
   sg.beginPath();
   var span = n / 2;
   for (i = 0; i < span; i++) {
-    var x = i / (span - 1) * w, y = h / 2 - scopeBuf[st + i] * h * 0.9;
+    var x = i / (span - 1) * w, y = h / 2 - scopeBuf[st + i] * h * gain;
     if (i) sg.lineTo(x, y); else sg.moveTo(x, y);
   }
   sg.stroke(); sg.shadowBlur = 0;
 }
+
+function pulse(el, op, ms) { if (el.animate) el.animate([{ opacity: op[0] }, { opacity: op[1] }], { duration: ms, easing: 'ease-out' }); }
+// A light stays on about as long as its note: NOTE LENGTH sets both.
+function glowRate() { return Math.max(1.8, Math.min(14, 2.8 / (0.05 + S.P.noteLen * S.P.noteLen * 2.2))); }
 
 function frame(now) {
   var dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
@@ -1033,23 +1068,26 @@ function frame(now) {
       var ev = A.queue.shift();
       if (!S.P.playing) continue;
       displayStep = ev.step; stepAt = now; stepLen = ev.len; fired = true;
+      if (ev.step % 4 === 0) pulse(playLed, [1, 0.35], ev.len * 3000);
       for (var L = 0; L < LAYERS; L++) {
         if (S.mute[L]) continue;
-        for (var r = 0; r < GRID; r++) if (S.cells[ci(L, ev.step, r)]) {
-          flash[ci(L, ev.step, r)] = 1;
+        for (var r = 0, any = false; r < GRID; r++) if (S.cells[ci(L, ev.step, r)]) {
+          flash[ci(L, ev.step, r)] = 1; any = true;
           if (L === curLayer || Math.random() < 0.5) spawnRipple(L, ev.step, r);
         }
+        if (any) pulse(bars[L], [1, 0], 2300 / glowRate());
       }
     }
     if (fired) updateReadout();
   }
-  var k = Math.exp(-dt * 7);
+  var k = Math.exp(-dt * glowRate());
   for (var i = 0; i < flash.length; i++) if (flash[i] > 0) flash[i] = flash[i] * k < 0.01 ? 0 : flash[i] * k;
   for (i = ripples.length - 1; i >= 0; i--) {
     var rp = ripples[i];
     rp.life -= dt * 1.6; rp.rad += G.cell * dt * 3.2;
     if (rp.life <= 0) ripples.splice(i, 1);
   }
+  for (var id in touches) if (!pointers[id] && (touches[id].life -= dt * 4) <= 0) delete touches[id];
   drawGrid(now);
   drawScope();
   if (toastT && now > toastT) { toastT = 0; updateReadout(); }
@@ -1066,6 +1104,7 @@ function seedDemo() {
   put(3, [[0, 10], [6, 12], [10, 11], [14, 13]]);
 }
 buildLayers(); buildWaves(); buildPiano(); buildSlots();
+bars = [].slice.call(document.querySelectorAll('.lkey .bar i'));
 fader('fLen', function () { return S.P.noteLen * 100; }, function (v) { S.P.noteLen = v / 100; });
 fader('fBpm', function () { return S.P.bpm; }, function (v) { S.P.bpm = v; });
 fader('fSwing', function () { return S.P.swing * 100; }, function (v) { S.P.swing = v / 100; });

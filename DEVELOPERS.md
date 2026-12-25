@@ -5,7 +5,8 @@ How the web version is built, hosted and tested. For how to use the app, see REA
 The Android build of Tenori·Loop, rebuilt as one HTML page. It keeps the
 16 × 16 matrix, the four layers, the six voices, the twelve scales and twelve
 keys, swing, the tempo-locked ping-pong echo, the eight pattern slots and the
-plain-text `.tnl` format. Bell and Pluck are new voices.
+plain-text `.tnl` format. Bell and Pluck were reworked, and four voices were
+added that the Android build doesn't have: Keys, Wood, Organ and Strings.
 
 It comes in three forms, all built from the same source by `build.py`:
 
@@ -26,7 +27,8 @@ anything else put there:
     manifest.webmanifest    name, icons, colours, screenshots, the app's id
     sw.js                   service worker: keeps every file for offline use
     icons/                  192 and 512 px icons, maskable versions, Apple touch icon, SVG favicon
-    fonts/                  Martian Mono and Saira Semi Condensed (WOFF2, latin), with their OFL licences
+    fonts/                  Martian Mono and Saira Semi Condensed (WOFF2, latin), with their OFL licences;
+                            the LCD fonts are inside index.html
     screenshots/            wide and narrow WebP images for the richer install dialog
 
 ### Hosting it
@@ -130,21 +132,83 @@ window:
 | wider than tall, or shorter than 820 px | matrix full height on the left, display and tabbed deck on the right; the deck scrolls inside itself, the page does not |
 | 980 × 820 or larger | matrix on the left, all four control pages open at once, keyboard help shown |
 
-In portrait the matrix gives back a few pixels when the deck would run past the
-screen, down to 85 % of its width. Only very short phones (360 × 640) scroll.
+In the largest layout the two columns of panels divide at different heights
+(`grid-area` on each panel). VOICE is taller than SCALE and MIX is shorter than
+FILE, so the voice keys can be 62 px tall without a taller page. In the tabbed
+landscape layout they are 76 px at most.
 
-**More skeuomorphic.** The interface is now an instrument body: a machined
-graphite case with four screws and its name, TENORI-LOOP, engraved small in
-the top margin in every layout, a recessed matrix window of frosted silicone
-keys (unlit, as dark as the earlier flat pads), each standing in its own well with a visible side wall; a lit key
-shines through its face from an LED behind it, its sides glow and light spills
-into the well, a sounding note flashes white-hot at the core, and a key you
-hold sinks into its well, a teal vacuum-fluorescent display with
-a live scope, keys that travel when pressed and carry LEDs, fader slots with
-ridged caps and a printed scale, and a small piano keyboard for the key. The
-LÖVE build's teal accent and layer colours are kept, so it reads as the same
-app. Beat columns are a shade lighter, a tick marks every beat and a dot marks
+In portrait the matrix gives back a few pixels when the deck would run past the
+screen, down to 85 % of its width. `layout()` also gives every page the height
+of the tallest one that fits, so the grid stays put when you change page. Only very short phones (360 × 640) scroll.
+
+**Rectangular and raised** (25 December 2026). The first version of this page
+copied a piece of hardware closely: a metal case with screws, silicone keys and
+ridged fader caps. A completely flat version was tried next and was too minimal.
+The look is now in between:
+
+- keys are rectangles with 3 px corners (`--r`), raised and shaded. They are dark:
+  `--shade-key` over `--key` runs from #222529 at the top to #1a1e24 at the
+  bottom, and the lit top edge and the shadow in `--raised` lift them off the
+  panel. Fader caps and black piano keys use the lighter `--shade`. `--sunk` is
+  for everything set into the case: the displays and the fader channels. There
+  are no screws or metal textures;
+- a key goes down 2 px when pressed. A chosen key stays down and is lit in its
+  colour, so most keys need no lamp. RING OUT and LOOP only light
+  their lamp;
+- VOICE, SCALE, MIX and FILE are folder tabs, not keys. The open tab has the colour
+  of its page and runs into it, and one frame goes round both; the other tabs
+  stand behind, darker and lower. The frame is on `.panels`, so it stays still
+  when a page scrolls inside it;
+- faders have a raised rectangular cap in a sunk channel that fills with light;
+- **the matrix is one sheet of glass, not 256 keys.** A cell is an area between
+  thin printed lines, with a heavier line on every beat. A note fills its cell up
+  to the lines, so neighbouring notes join into a strip. Cells are whole device
+  pixels wide, so the lines stay sharp;
+- **the glass glows under each finger**, at the exact point of contact and not
+  only in the cell, and fades a quarter of a second after the finger lifts
+  (`touches`, `track()`);
+- another layer's note is a small square in the middle of the cell, and a muted
+  layer's note is an outline.
+
+The teal accent and the four layer colours are the LÖVE build's. Beat columns are
+a shade lighter, a tick marks every step (brighter on the beat) and a dot marks
 every root row.
+
+**Light and feedback** (25 December 2026). The light is meant to tell you
+something, not only to decorate:
+
+- the window's frame and the voice in use take the current layer's colour
+  (`--accent`, set by `syncUI()`), and every layer key carries its own colour,
+  which flares when that layer sounds;
+- a lit cell glows: a square halo close to its edge (`spr.halo`) and fainter light
+  further out. They are blended with `screen`, so a crowded pattern doesn't wash
+  out;
+- a sounding note's flash lasts about as long as the note: `glowRate()` follows
+  NOTE LENGTH;
+- the playhead lights its tick as well as its column, and the column it leaves
+  fades over the step;
+- the cell under the mouse gets an outline and the display names the note;
+- a message takes the display's second line. Except on a large window it takes
+  both lines, and on a phone the tempo's place too, so it isn't cut;
+- the scope scales itself to the sound, so a quiet pattern still draws a shape.
+
+With **reduced motion** set in the system there are no ripples, no sliding tab
+and no fading column.
+
+**LCD fonts.** `fonts/lcd.py` draws two small fonts with nothing but Python's
+standard library: `tenori-lcd.woff`, a 5 × 7 dot matrix for text (ASCII and a few
+symbols), and `tenori-seg.woff`, seven-segment digits for the tempo. Run it after
+changing a shape; the two files are committed. `build.py` puts them in the page
+at `/*__LCD__*/` as data URLs (about 5 KB), so all three builds have them offline.
+A dot is a tenth of the font size: 20 px gives 2 px dots. Characters that are not
+in the font, such as accents in a file name, fall back to Martian Mono, which is
+also still used for the pattern text box and the shortcut list.
+
+**Drawing.** The board at rest (glass, printing, 256 cells, spread light) is drawn into
+a canvas of its own and only drawn again when `boardStale()` sees a change. It
+compares the cells themselves, so nothing has to remember to invalidate it. A
+frame is then one copy plus whatever is sounding, about half the script time of
+drawing all the cells each time.
 
 **Bell.** The old Bell was two-operator FM with an inharmonic 3.5 : 1 ratio
 and an index of 4.2, which put most of the attack on sidebands that don't
@@ -169,8 +233,40 @@ The new Pluck is an extended Karplus-Strong string:
 - every pick has new noise, so repeated notes are not identical;
 - the excitation is normalised, so all pitches start equally loud.
 
-The other four voices, the clock, the echo and the soft clipper are the LÖVE
-code, ported line for line.
+**Keys, Wood, Organ, Strings.** The first six voices are four plain waves and
+two that decay, so these fill the gaps: a mellow keyboard, a dry percussion
+sound, and two voices that hold.
+
+- **Keys** is a sine bent by itself (phase modulation at 1 : 1), so every
+  harmonic is in tune. The bend is strongest at the strike and fades with the
+  note, less for high notes. A second copy 1.6 cents up gives slow movement, and
+  a partial 14 times the note for the first 160 ms is the hammer on the tine.
+- **Wood** uses the Bell's code with a marimba bar's modes: 1, 3.985 and 9.87,
+  with short decays, plus a mode that lasts a few ms for the mallet.
+- **Organ** adds six drawbars (16', 5 1/3', 8', 4', 2 2/3', 2') from one phase, so
+  they stay locked. It has a percussion on the third harmonic and a 5.8 Hz rotor
+  that moves level and pitch slightly. Drawbars above the hearing range of the
+  sample rate are left out.
+- **Strings** is three sawtooths, one centred and two 6 cents either side, mixed
+  differently left and right, through a two-pole low-pass that opens with the
+  swell.
+
+Organ and Strings are the only voices with a hold: they stay up for part of the
+note's length (`v.hold`, in samples), then release. A Strings note starts silent,
+so `level()` counts it as loud while it swells; otherwise the voice stealer would
+always take it first.
+
+Their levels are matched to the mean of the first six by K-weighted loudness
+(ITU-R BS.1770, loudest 400 ms), within 1.5 dB.
+
+**A voice's number is stored in pattern files**, so new voices go at the end of
+the list. The LÖVE port and older copies of this page know only 1 to 6 and refuse
+a file that uses 7 to 10. The format version is still 1, so files without the new
+voices load everywhere.
+
+Sine, Tri, Saw and Square, the clock, the echo and the soft clipper are the LÖVE
+code, ported line for line. The first six voices' output did not change when the
+other four were added: compared sample by sample, it is bit-identical.
 
 ## How the audio works
 
@@ -248,7 +344,7 @@ nothing and the display says what was wrong.
     README.md           the user guide
     HANDOFF.md          state of the project and what to do next
     CLAUDE.md           rules for Claude Code
-    fonts/              the typefaces the PWA bundles, with their licences
+    fonts/              the typefaces the PWA bundles, with their licences; lcd.py draws the LCD fonts
     requirements.txt    Python packages for the build and the tests
     DEVELOPERS.md       these notes
     dsp.js              the audio engine and sequencer clock
@@ -280,29 +376,36 @@ and `pwa.py` overwrite committed images in `shots/` and `test/`.
 
 **Audio** (all passing at 44.1, 48 and 96 kHz). Every voice is rendered at five
 pitches from A2 to D6 and its pitch is measured by autocorrelation. The worst
-error for the new Bell and Pluck is 1.2 cents. The Bell's and Pluck's decay
-follows NOTE LENGTH within about 10–25 %, measured to −60 dB of the peak.
+error for the six instrument voices is 1.2 cents. Their decay follows NOTE
+LENGTH, measured to −60 dB of the peak: Bell, Pluck and Wood run 10–35 % short,
+the Organ is exact, and Keys and Strings ring on past it. The test fails if one
+of the four newer voices is more than 1.5 dB from the mean loudness of the first
+six.
 
-**Engine.** 10 checks, all passing:
+**Engine.** 16 checks, all passing:
 
 - 16ths at 120 BPM are exactly 125 ms apart;
 - swing lengthens and shortens alternate steps but keeps the pair length;
 - with all 1,024 cells lit, echo and master at 100 %, the output stays
   within ±1 and has no NaN, for every voice;
+- a new note takes a fading voice, not a Strings note that is still swelling;
+- every voice lets go: none is still active 6 s after its note;
 - play restarts from step 1; nothing steps while stopped.
 
-CPU on this machine, 32 voices, every cell lit at 240 BPM: Bell 6 %, other
-voices under 2 % of one core. Two findings fixed on the way: spent bell modes
+CPU on a desktop PC, 32 voices, every cell lit at 240 BPM: Organ 7 %, Bell 6 %,
+Keys 6 %, Wood 4 %, Strings 3 %, other voices under 2 % of one core. Two findings fixed on the way: spent bell modes
 and the echo feedback were sinking into denormal numbers (a hundredfold
 slowdown), and the engine first ran 25 times slower because of global lookups,
 so it now lives in a closure.
 
-**Interface.** 37 checks in headless Chromium, all passing, on both audio
+**Interface.** 46 checks in headless Chromium, all passing, on both audio
 paths:
 
 - the demo pattern makes sound and the step readout follows it;
 - stop lets notes ring out to silence;
 - click, a fast drag with no gaps, and erasing drags;
+- the four newer voices: chosen, named on the display, heard, kept in the file;
+- the note under the mouse is named, and a phone's grid stays put on every page;
 - layers, mute, voices, octave limits, piano key, mode, faders by drag and
   keyboard, keyboard shortcuts;
 - store, clear, recall a slot exactly; reload restores the pattern and slots;
@@ -344,7 +447,7 @@ local web server:
 
 **Layout.** Screenshots at 1440 × 900, 1280 × 720, 390 × 844 (phone),
 844 × 390 (phone landscape), 820 × 1180 (tablet) and 360 × 640. None scrolls
-sideways. Only 360 × 640 scrolls at all.
+sideways. Only 360 × 640, and the FILE page on a phone, scroll at all.
 
 ## What was and wasn't verified
 
@@ -364,7 +467,8 @@ Touch taps and tab changes at phone size.
 - **Installing on Android and iPhone.** The `prompt` and `ios` routes were
   tested in Chromium with the browser's behaviour imitated.
 
-- **Nobody listened to it.** The new voices were measured, not heard.
+- **Nobody listened to it.** Bell, Pluck, Keys, Wood, Organ and Strings were
+  measured, not heard.
 - **No real phone, Safari or Firefox.** Safari's AudioWorklet and
   `getOutputTimestamp` are the likeliest places for a difference; the
   ScriptProcessor path exists for a browser that refuses the worklet.

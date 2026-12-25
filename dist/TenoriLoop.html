@@ -1,31 +1,48 @@
 <title>Tenori·Loop</title>
-<meta name="description" content="A 16×16 matrix looping instrument with four layers, six voices, twelve scales and a tempo-locked echo.">
+<meta name="description" content="A 16×16 matrix looping instrument with four layers, ten voices, twelve scales and a tempo-locked echo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
 <style>
 /* Layout: a single instrument body. Portrait stacks display, matrix and deck;
    landscape puts the matrix beside a tabbed deck; a large desktop window
-   shows every control page at once. One dark hardware look, by design. */
+   shows every control page at once. One dark look: rectangular keys, raised and shaded. */
+@font-face { font-family: 'Tenori LCD'; src: url(data:font/woff;base64,d09GRgABAAAAAArEAAoAAAAAbuAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAAA9AAAAEwAAABgYKmFPWNtYXAAAAFAAAAASgAAAGSLdCIBZ2x5ZgAAAYwAAAbcAABoxDojWf1oZWFkAAAIaAAAACsAAAA2YW9DRWhoZWEAAAiUAAAAHwAAACQFcwH/aG10eAAACLQAAAA+AAABnPFoInFsb2NhAAAI9AAAASsAAAGgABWeLG1heHAAAAogAAAAGAAAACAAfABSbmFtZQAACjgAAAByAAAA0g0/JB9wb3N0AAAKrAAAABYAAAAg/58AM3jaY2BhimCcwMDKwMDUxRTBwMDgDaEZ4xiMGHWAogysnAwwwMiABPz8/VwZHBgUVLcxB/1nY2BgDmL4BVPD+IVpD5BSYGAAANKeCsN42mNgYGBkYAZiBgYeBhaGCCAtxCAAFGFiqGPYznBdQVhBUkFNSUh12///QDkFdLH/D/+v/N/1wP+B1wO7e8G3NoBNQgMA0iYXEQAAeNrtHT1vXEVw3jnJyR8xCSBRpHBBARKWKK7gLCJRgAQSBaLBNIjmOlNE+Rd0LpCuyVVuED1SpKShu47mCv6EO3eRbd75edd3sztvZ3Zn970LpHl663v7Md8zOzOBe/AUoLoYvIYtGMIuvFO/oX/LX8DHANf/1H972TyX71ffNO8A9ddw+dXgt+ZXl7807/arB/Ucw+p48Kdd4z34wF1nZUWAH+ov/+A9Bz83b9cvAs/x7VcPYFZNq1fc/cDMvy48l+0H5sT4+3AEw8EB2s8TOIAP4SP4BD6FEXwGn8MX8CV8Dd/Cd22wi/tX72D9bPsyHFDfac1TTddxWJ0ycY6e9jvleeCxAIdQEmNaGAhh5mrhh4yF9EUkpC+I+U7X161385CBA9CANRdGUpxgyXH1zA87e+bJ+tOMY9iZeazEgRo2PHoFTRqNpTGplKne+CW/A5fF+nPwo5/WMA0beBq4WykAsFUfe7qi64Cj2UiNAfUcs1p3vnLw1IoXUmPtM6Us5sFDPz1e/q67T672MPAy62O8mP164Llb0+RJTfffE3QPGjKYK3Op32NtZ/l8zpOZ5nce+txuOT9Izpx61mqEfiU9293sWzC7PquO4S8fzxkac/Z55l+3/ut9OKpGg4Pq1xUYgQQWwbPSz0FjK9+eBSjJASdo1/c9eE3as1kB6xjnCfVKMvsVclquWrom1Z5ydFDAvrE6eryui0I6irIRSP4B2CFkdYMvNnZC0ltqaRqIXe2hkwotRjv7PosuoSsLXDpOwce8m/PbcSZFOdbls37AT5szLfwIKybEcSG4YSuzb/BL5s8REc8YIytxkeZbWw3fuU/dlQ6h/AGH8pAOoHRDaBz7jZvuJ0pjF9woT0giUOMeG3M3ANcoPyTVb8bvhg7NKI4jOBpngfyvMXn+/yxvp8Ym1LRTR7zdFZwNDcbClRsxvvXhTqrj6rzdh8ORU7jX+LG33/nvYmaB05/5qcjubrjEuThOcxQnP6zfOyEsBTqetFOv+Xftg58n+iiJNlIwMjNPfL+Jm3l4UDVuZt7ZcbOx4+Nvt8gK1bgRN7a7sjeWt+PRQT28d9O+V5NaBKlRDOxLYa2DtRE34k5K23dFOITSeNOSO1rRJipGYG/TqPdDoQ+3QbzVNy+PjbvcFmLx+1RtrkmVXtS7cw8ImyKHcsujVJqWYiAohzYcL1rjXcsajL/SsdHcfKEFXyeGSrz3na5zx/K1JLxYV44D8qZ3cS3ufbz0Pl9L8luKRrNKLc612Grb/aY0tjrLk0+HffHY205HsmaOLad6Kji/IGQBSPMEb1botW6JjcJHc5Y0+paFfrTlUyxUGKtvqM1I0VFxiX7BzEqTYu5/3Rqbpc4cZ/DOIzYOoC+2ZqzGyh09CEK7F3fvuaBeymPahLvnVK+pmLdE3bHsMeXK+G2Nl8WO5+ICLOlDt9g2ktmpzCmVQYlPrR3l8tTbFPXJYu0UnO9jnrHUuTJPL3WZlp2m5YtIfd4uat60YRgNu4k47733/gM3N6IUfYZicJtEr1zvWHpri2W9Uxk8IaIwp+3z5NIZ2jSXSlsttXpvtS1i4JZavRHM+X6xvk7u+LiWRZ3rJrmp79OtleP6VaXvJlLjTaGIRoS9s6ytnCKeToP9lJCz3rWX8gR+UquRHLKhuoV6jrTWqIZi3Hd3HER+rNodR6lcKHMbhDNQHW3JHQ9YLn2MY+aKa6ZqaFzPJc0RvMnlHurncqfCCdezkd0OAue2kqcHNJU7zxRn9othd0hYL1JNUkj+FatEC8BTWx52U38m9cls/chcJzq6fo91fRaknyy8WrwTwai9EsrpbiMc5/Jq3/MxuNEVrXwMbnQVtlt8BtDwE9gV4NP2umJBvHNnyX8KPSi0s5OGRDWm6bnwWnjiPaLe7o72oSt61/a8qa5D2Cboa/8RrYw8O/tDho1SNDYvjSOH6uND+STsnk7Q8EkrrKAUlNShEyv3C8JEy2/Q8qlIX3KfZbcVsyXU6omFuXXR2S+F4Ze97jFg23LrKdiyfbuFJ6GkVNKSPmVkr7bPY/Ae7DorHLdQ2gz/eBrnHzsWGTg00oE+Ts0k4HIEPi1XBuTjfenJ2SedBO9Ye4DnXFYpxRXBDi7qeI7NPcD+NtmfI+RxQVd2U7bc7Ckz0zTQf4Udwyrmy+XudeZY3Iv2/BUyX4W4FUrtBS3tWELGiMftOc3LfXr/X4onITyWreHI1VubGwUJdomYO32Tz9X7Jk/aNTg0y4yq45uezbCKp5Xey2q9r5Pl+hs1ud5lr2rtXvdbKD8DvPt/jp50DkaXsHlE9PXKcb+klIEV25NCu06Qm4VquONfZ5PdWHjaY2BkYGAA4t557+rj+W2+MjAzv2BAB5b/FzPJM+0BsjgYmECqAfyeB+0AeNpjYGRgYA76z8bAwBTBwMBgySTPABRBAekAOYsCeAB42mOKYLBhimBgYIpgZATSc4HYEhXDxZHl5iLJoYnhwxh2EKGHLLXEmEOqO+ZSyS1zUcMBOQxRwxMAS7A/rwAAeNotkCssBWAYhh9zzN0wd2aGuQ/DzOXMnbnN/e64HcdxoiCIgiAIoiAIoiCKgiCIoiAKgiAIgof5tyf83+39vhf+XuSfT4g7gfhRCDxBwhckzsgVJBlL+oBkSXmA1Bw5l0dIG4J0ezNeILMEskKQfQk5ZZB7BHmS/w2FC3Imzii6gOJjKKkRc6X3ULYC5fZXqFX5ClX2Vd9BrTvUPUO9NEij2k3SfAMtzdCqVpv67dZ3ZEJnDLqk25nBd+g5gF5r+qTfugEZNDb0i/lha4fVGfHeUX0Ym4Rx/xP+J2XK2PQ1zDh/dhvmDmHeGxdOYdGZS7ew7E2r7rIWgPUCCMlGA2xq65a7br3BjreG9SDsvbvOi6gT0b+IO+y5azQo+hPVx329iD38AANvTZMAeNpjYGRgYEhnCGAQYQABJgY0AAAU2gDPeNptjbsKg1AUBMdHBBsrsZb0Ee3stRQLEXsDIQTEC4r/74q3iGA3Z3aXAwS0eDh+iEMMll0iXSd7JDwt+7Kl5Yd8YzlQ403PhxnDwo9UWUVNJ/dlY2KU/2+ceUpxuxvkFlYZo+xoZeQ3+9f1ww6Fixl3AAB42mNgZgCD/3MYjIAUIwMaAAAqlAHSAAA=) format('woff'); }
+@font-face { font-family: 'Tenori Seg'; src: url(data:font/woff;base64,d09GRgABAAAAAAQoAAoAAAAACkwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAAA9AAAAEwAAABgYKlf1GNtYXAAAAFAAAAAMwAAADwAQQCjZ2x5ZgAAAXQAAAFlAAAHKJ7TXlZoZWFkAAAC3AAAACsAAAA2YYRD3mhoZWEAAAMIAAAAHwAAACQFhgG6aG10eAAAAygAAAAmAAAANB98BjZsb2NhAAADUAAAADIAAAA4AAApbG1heHAAAAOEAAAAGAAAACAAFQAsbmFtZQAAA5wAAABzAAAA0g3nJKdwb3N0AAAEEAAAABYAAAAg/58AM3jaY2BhymGcwMDKwMDUxRTBwMDgDaEZ4xiMGHWAogysnAwwwMiABPz8/VwZHBgUGCyZg/6zMTAwBzH8gqlh/MK0B0gpMDAAAMdjCjV42mNgYGBkYAZiBgYeBhYGAyDNAYRMQFqBQZfB8v9/KMvg////D/9f/X8ZrBYMAM5QCt4AeNpjYGGwYWBg/MK0h4GZgZ2Bm4EfyEMDIBUMGgwM/28A5XZAaBD/nweEz8AA1M3w14VpCkTV3xwIH66LkWEhowfjfcYNDKww0xkWMlgyXGPQ/3/ivxZjDYMJUN2Z/2eAOtgY/IHmGTH9AKrlZhBkEGeQZVDGdBM2wLCHwQJopsH/4/+1GP79vwDUbQHkvf+/DsH+1wBVA7QXiBFqHiHYTEcQ7vn3Fcg+x2AC5Bn9a0Gw/x9GcrMtQpxRBMFmYGKcz2AL9MtusF9Q/fASu/sYW7HbBzQBM1wYyAsPYBjAwx7ZbiALHja4wgDZ37jEgS5sp4Vb0cSp41YWhkykOAK5FadLGWaihBUi/UoQjktc6QUtjjOB4SZBbrihxSVtww2STyUozae43IwrXSKHNUXuR4oDYMm3B5wGYH5hIK9sIabcAJax2Mo3TeJCjrrlHHJ4U6vMQ0sjmXQry6nkL1x5FgBZgkiGAAAAeNpjYGRgYADi2pvrrsbz23xlYGZ+wYAObBgYmIyYfgBZHAxMINUA8dAG3gB42mNgZGBgDvrPxsDAlMPAwGDFZMQAFEEBvAA8owJGAHjaY8phsGHKYWAA4oVA7M+UwzgfQjO0A3EmFIP4e6B0JgAOywrOAAB42mNgAIMUKJ7AwMAYA8QrGBiYQhgYmIFCzD0MDCwWDAysLEBcwMDABpRn1wAAf8oEkgAAeNpjYGRgYOBl0GJgZwABJgY0AAAGewBCeNpjYGBgY/BjYGZgZOFkYGQQYWCAspkY+IA8CJuZQYxBCcpmAYpaQNmsQHEfKJsNqCKJIYQhlSGPIZ+hiCGTQYEhGMhLZwgCk6UMOQyJQHFkFRB5BQZDrPrCgGQRQzFQJB8oB1Klx2CARb8uqg0A1psapwB42mNgZgCD/3MYjIAUIwMaAAAqlAHSAAA=) format('woff'); }
 :root {
-  --room:      #0b0d11;
-  --body-hi:   #3a404b;      /* machined magnesium, lit edge */
-  --body:      #262b33;
-  --body-lo:   #171a20;
-  --well:      #06080b;      /* recesses: matrix window, display, fader slots */
-  --ink:       #cfd7e4;      /* silkscreen */
-  --ink-dim:   #7b869a;
-  --vfd:       #57e0c8;      /* the LÖVE build's accent, now a VFD */
-  --vfd-dim:   #1f5a51;
+  --room:      #0a0c0f;
+  --case:      #12151a;
+  --panel:     #161a20;
+  --well:      #0a0c10;      /* recesses: matrix, display, faders */
+  --key:       #1e2228;      /* with --shade-key: #222529 at the top, #1a1e24 at the bottom */
+  --key-hi:    #29303a;
+  --edge:      #07090b;      /* the dark line round a raised key */
+  /* shading laid over any colour, light from above: fader caps and black piano
+     keys; --shade-key is the same for the buttons, but much darker */
+  --shade:     linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.025) 50%, rgba(0,0,0,.2));
+  --shade-key: linear-gradient(180deg, rgba(255,255,255,.016), transparent 50%, rgba(0,0,0,.13));
+  --raised:    inset 0 1px 0 rgba(255,255,255,.17), inset 1px 0 0 rgba(255,255,255,.04), inset -1px 0 0 rgba(0,0,0,.14), inset 0 -2px 0 rgba(0,0,0,.24),
+               0 2px 0 #06070a, 0 4px 7px rgba(0,0,0,.45);
+  --sunk:      inset 0 2px 5px rgba(0,0,0,.75), 0 1px 0 rgba(255,255,255,.06);
+  --line:      #303743;      /* every outline */
+  --ink:       #d3dae6;
+  --ink-dim:   #98a4b8;
+  --vfd:       #57e0c8;      /* the LÖVE build's accent */
+  --vfd-dim:   #3d9c8c;
   --mute:      #ff5a6e;
-  --led-off:   #2b2f37;
+  --led-off:   #0a0c0f;
   --l1: #ffb24c; --l2: #56d8ff; --l3: #ff6fc0; --l4: #9bff7a;
-  --cap-hi:    #4a515d;
-  --cap:       #30353e;
-  --cap-lo:    #1d2127;
+  --accent:    #ffb24c;      /* the current layer's colour, set by syncUI() */
+  --r: 3px;                  /* corners: controls */
+  --r-case: 6px;             /* corners: the case */
 
   --f-label: "Saira Semi Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
   --f-disp:  "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* the LCD fonts are drawn by fonts/lcd.py; build.py puts them in the page.
+     A dot is a tenth of the font size, so 20 px gives 2 px dots. */
+  --f-lcd:   "Tenori LCD", var(--f-disp);
+  --f-seg:   "Tenori Seg", var(--f-disp);
+  --lcd: 15px;               /* text size on the displays */
 
   --m: 360px;                /* matrix side, set by layout() */
   --gut: 16px;
@@ -33,7 +50,7 @@
 }
 html, body { height: 100%; }
 body {
-  background: radial-gradient(120% 90% at 50% 0%, #161a21 0%, var(--room) 60%) fixed, var(--room);
+  background: var(--room);
   color: var(--ink);
   font-family: var(--f-label);
   -webkit-tap-highlight-color: transparent;
@@ -45,6 +62,8 @@ button { font: inherit; color: inherit; }
 
 .stage {
   min-height: 100%;
+  /* the instrument's light on the table around it */
+  background: radial-gradient(70% 60% at 50% 48%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 75%);
   display: flex; align-items: center; justify-content: center;
   padding-inline: var(--gut); padding-block: 12px;
 }
@@ -54,51 +73,34 @@ button { font: inherit; color: inherit; }
   position: relative;
   width: 100%;
   display: grid; gap: 12px;
-  padding: 26px 14px 14px;   /* the top margin carries the engraved name */
-  border-radius: 22px;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 18%),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, rgba(0,0,0,.012) 1px 3px),
-    linear-gradient(180deg, var(--body) 0%, var(--body-lo) 100%);
+  padding: 26px 14px 14px;   /* the top margin carries the name */
+  border-radius: var(--r-case);
+  background: linear-gradient(180deg, #20252d, #14171d 45%, #101318);
   border: 1px solid #08090c;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.14),
-    inset 0 -1px 0 rgba(0,0,0,.5),
-    inset 1px 0 0 rgba(255,255,255,.04),
-    0 1px 0 #000, 0 24px 60px -18px rgba(0,0,0,.85), 0 8px 18px rgba(0,0,0,.45);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 -2px 0 rgba(0,0,0,.35), 0 24px 60px -20px rgba(0,0,0,.85);
 }
-.screw {
-  position: absolute; width: 9px; height: 9px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #8a919c, #3a3f47 55%, #1b1e23);
-  box-shadow: 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(0,0,0,.4);
-}
-.screw::after { content: ""; position: absolute; left: 1px; right: 1px; top: 4px; height: 1px; background: rgba(0,0,0,.6); transform: rotate(var(--r, 30deg)); }
-.screw.tl { top: 6px; left: 6px; } .screw.tr { top: 6px; right: 6px; --r: -50deg }
-.screw.bl { bottom: 6px; left: 6px; --r: 80deg } .screw.br { bottom: 6px; right: 6px; --r: 10deg }
 
 /* port: one column; land: matrix beside the deck; desk: matrix beside open deck */
 .device[data-layout="port"] { grid-template-columns: minmax(0,1fr); grid-template-areas: "top" "matrix" "deck"; max-width: 560px; }
 .device[data-layout="land"] { grid-template-columns: var(--m) minmax(0,1fr); grid-template-areas: "matrix top" "matrix deck"; grid-template-rows: auto 1fr; max-width: 1240px; }
-.device[data-layout="desk"] { grid-template-columns: var(--m) minmax(0,1fr); grid-template-areas: "top top" "matrix deck"; max-width: 1500px; }
+.device[data-layout="desk"] { grid-template-columns: var(--m) minmax(0,1fr); grid-template-areas: "top top" "matrix deck"; max-width: 1600px; }
 
 /* ------------------------------------------------------------ top strip */
 .top { grid-area: top; display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "disp play"; align-items: stretch; gap: 12px; min-width: 0; }
 .display { grid-area: disp; } .key.play { grid-area: play; }
-/* the name, engraved small in the case's top margin, as on the hardware */
-.brand { position: absolute; top: 8px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: baseline;
-  pointer-events: none; font-weight: 600; font-size: 10px; letter-spacing: .32em; line-height: 1;
-  color: #8a94a6; text-shadow: 0 1px 0 rgba(255,255,255,.07), 0 -1px 0 rgba(0,0,0,.75); }
-.brand small { font-size: 8.5px; letter-spacing: .26em; color: #5f697a; font-weight: 600; }
+/* the name, small in the case's top margin */
+.brand { position: absolute; top: 8px; left: 15px; right: 15px; display: flex; justify-content: space-between; align-items: baseline;
+  pointer-events: none; font-weight: 600; font-size: 10px; letter-spacing: .32em; line-height: 1; color: #a3adbf; }
+.brand small { font-size: 8.5px; letter-spacing: .26em; color: #8590a3; font-weight: 600; }
 /* a small key in the case's top margin, shown only where the app can be installed */
-.instkey { position: absolute; top: 4px; right: 22px; height: 17px; padding: 0 8px 0 6px; display: inline-flex; align-items: center; gap: 5px;
-  border-radius: 5px; border: 1px solid #07080a; cursor: pointer;
-  background: linear-gradient(180deg, var(--cap-hi), var(--cap) 50%, var(--cap-lo));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 0 #090a0d, 0 2px 3px rgba(0,0,0,.4);
-  font-family: var(--f-label); font-weight: 600; font-size: 8.5px; letter-spacing: .22em; color: #aab3c2; text-shadow: 0 -1px 0 rgba(0,0,0,.6); }
+.instkey { position: absolute; top: 4px; right: 14px; height: 17px; padding: 0 8px 0 6px; display: inline-flex; align-items: center; gap: 5px;
+  border-radius: var(--r); border: 1px solid var(--edge); cursor: pointer; background: var(--shade-key) var(--key);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.17), 0 1px 0 #06070a, 0 2px 3px rgba(0,0,0,.4);
+  font-family: var(--f-label); font-weight: 600; font-size: 8.5px; letter-spacing: .22em; color: #b4bdcb; }
 .instkey:hover { color: #e6ecf4; }
-.instkey:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.instkey:active { transform: translateY(1px); background-color: var(--key-hi); box-shadow: var(--sunk); }
 .instkey:focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
-.instkey svg { width: 9px; height: 9px; fill: none; stroke: var(--vfd); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px rgba(87,224,200,.7)); }
+.instkey svg { width: 9px; height: 9px; fill: none; stroke: var(--vfd); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .device.can-install .brand small { display: none; }
 
 .display {
@@ -106,28 +108,31 @@ button { font: inherit; color: inherit; }
   display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto; gap: 2px 10px;
   align-items: center;
   padding: 7px 12px 6px;
-  border-radius: 9px;
-  background: radial-gradient(140% 120% at 50% 0%, #0b1a18, #040807 70%);
-  border: 1px solid #000;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,.9), inset 0 0 0 1px rgba(87,224,200,.06), 0 1px 0 rgba(255,255,255,.08);
-  font-family: var(--f-disp); color: var(--vfd);
-  text-shadow: 0 0 6px rgba(87,224,200,.55);
+  border-radius: var(--r);
+  background: linear-gradient(180deg, #060a0b, #0b1213);
+  border: 1px solid var(--edge);
+  box-shadow: var(--sunk);
+  font-family: var(--f-lcd); font-synthesis: none; color: var(--vfd); text-shadow: 0 0 7px color-mix(in srgb, var(--vfd) 35%, transparent);
   overflow: hidden;
 }
-.display::after { /* glass */
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,0) 42%),
-              repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px);
-}
-.rd-main { font-size: 12px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.rd-main b { font-weight: 600; }
+.rd-main { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: var(--lcd); line-height: 1.2; white-space: nowrap; min-width: 0; }
+.rd-main > span:first-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rd-main b, .rd-voice b { font-weight: 600; }
+.rd-step { flex: none; opacity: .85; }
+.rd-step i { font-style: normal; } .rd-step .ann { margin-right: 6px; }
 .rd-tempo { grid-row: 1 / span 2; grid-column: 2; display: flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
-.rd-tempo .big { font-size: 26px; font-weight: 600; line-height: 1; }
-.rd-tempo .unit { font-size: 9px; color: var(--vfd); opacity: .75; letter-spacing: .1em; }
-.rd-sub { overflow: hidden; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
-.rd-sub canvas { flex: 1; min-width: 40px; height: 18px; }
-.rd-msg { color: var(--vfd); opacity: .9; overflow: hidden; text-overflow: ellipsis; }
-.rd-msg.bad { color: var(--mute); text-shadow: 0 0 6px rgba(255,90,110,.6); }
+.rd-tempo .big { position: relative; min-width: 3ch; text-align: right; font-family: var(--f-seg); font-size: 32px; line-height: 1; }
+/* the segments that are off, just visible behind the ones that are on */
+.rd-tempo .big::before { content: "888"; content: "888" / ""; position: absolute; right: 0; top: 0; opacity: .1; text-shadow: none; }
+.rd-tempo .unit { font-family: var(--f-label); font-weight: 600; font-size: 10px; color: var(--vfd); opacity: .75; letter-spacing: .1em; }
+.rd-sub { overflow: hidden; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: min(var(--lcd), 15px); white-space: nowrap; }
+.rd-sub { min-height: 20px; }
+.rd-sub canvas { flex: 1; min-width: 40px; height: 20px; }
+.rd-voice { flex: none; } .rd-voice .muted { color: var(--mute); }
+.rd-note:not(:empty) { flex: none; min-width: 3ch; font-weight: 600; }
+.rd-msg { color: var(--vfd); overflow: hidden; text-overflow: ellipsis; } .rd-msg:empty { display: none; }
+.rd-sub:is(.msg, .hint) canvas, .rd-sub.msg :is(.rd-voice, .rd-note) { display: none; }
+.rd-msg.bad { color: var(--mute); }
 .ann { opacity: .22; } .ann.on { opacity: 1; }
 
 /* ------------------------------------------------------------ keys */
@@ -135,145 +140,147 @@ button { font: inherit; color: inherit; }
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 38px; padding: 0 12px;
-  border-radius: 7px;
-  border: 1px solid #07080a;
-  background: linear-gradient(180deg, var(--cap-hi) 0%, var(--cap) 46%, var(--cap-lo) 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 3px rgba(0,0,0,.35),
-              0 2px 0 #090a0d, 0 3px 6px rgba(0,0,0,.45);
+  border-radius: var(--r);
+  border: 1px solid var(--edge);
+  background: var(--shade-key) var(--key);
+  box-shadow: var(--raised);
   font-family: var(--f-label); font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-  color: #dbe2ec; text-shadow: 0 -1px 0 rgba(0,0,0,.6);
+  color: #e2e8f1; text-shadow: 0 -1px 0 rgba(0,0,0,.45);
   cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
-  transition: transform .04s, box-shadow .04s;
+  transition: background-color .2s, border-color .2s, transform .14s ease-out, box-shadow .14s ease-out, color .15s;   /* down at once, back up softly */
 }
-.key:hover { background: linear-gradient(180deg, #535b68 0%, #353b45 46%, #1f2329 100%); }
-.key:active, .key.pressed { transform: translateY(2px);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 2px 4px rgba(0,0,0,.45), 0 0 0 #090a0d, 0 1px 2px rgba(0,0,0,.5); }
+@media (hover: hover) { .key:not(.latched):hover { background-color: var(--key-hi); } }
+.key:is(:active, .pressed), .key:not(.latched):active { transform: translateY(2px); background-color: color-mix(in srgb, var(--lc, var(--vfd)) 22%, var(--key)); box-shadow: inset 0 2px 4px rgba(0,0,0,.45), 0 0 0 #06070a, 0 1px 2px rgba(0,0,0,.5); transition-duration: 0s; }
 .key:focus-visible, .fader:focus-visible, .pk:focus-visible, #grid:focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
 .key[disabled] { opacity: .45; cursor: default; }
 .led {
-  width: 7px; height: 7px; border-radius: 50%; flex: none;
-  background: radial-gradient(circle at 40% 35%, #3b4049, var(--led-off));
-  box-shadow: inset 0 1px 1px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.06);
+  width: 6px; height: 6px; border-radius: 1px; flex: none;
+  background: var(--led-off); box-shadow: inset 0 1px 1px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.12);
   --lc: var(--vfd);
 }
-.lit > .led, .led.on {
-  background: radial-gradient(circle at 40% 35%, #fff 0%, var(--lc) 45%, color-mix(in srgb, var(--lc) 60%, #000) 100%);
-  box-shadow: 0 0 6px var(--lc), 0 0 14px color-mix(in srgb, var(--lc) 55%, transparent);
-}
-.key.latched { background: linear-gradient(180deg, #2b3038 0%, #22262d 50%, #1a1d22 100%);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.03), 0 1px 0 rgba(255,255,255,.06); transform: translateY(1px); }
+.lit > .led, .led.on { background: var(--lc); box-shadow: 0 0 6px color-mix(in srgb, var(--lc) 60%, transparent); }
+.key.latched { transform: translateY(1px); background-color: color-mix(in srgb, var(--lc, var(--vfd)) 20%, #191d23);   /* stays down, lit in its colour */
+  border-color: color-mix(in srgb, var(--lc, var(--vfd)) 70%, var(--edge));
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.5), 0 1px 0 #06070a, 0 0 9px color-mix(in srgb, var(--lc, var(--vfd)) 22%, transparent); }
 
-.key.play { min-width: 92px; min-height: 46px; font-size: 13px; flex-direction: column; gap: 4px; padding: 6px 14px; }
-.key.play .led { --lc: #6dff8f; }
-.key.play svg { width: 16px; height: 16px; }
+.key.play { min-width: 92px; min-height: 46px; font-size: 12px; flex-direction: column; gap: 3px; padding: 6px 14px; }
+.key.play { --lc: #6dff8f; } .key.play .led { --lc: #6dff8f; position: absolute; top: 6px; right: 6px; }
+.key.play svg { width: 19px; height: 19px; fill: #6dff8f; stroke: #6dff8f; stroke-width: 1.4; stroke-linejoin: miter; transition: fill .15s, stroke .15s; }
+.key.play.lit svg { fill: #fff; stroke: #fff; }   /* green to go, white to stop */
 
 /* ------------------------------------------------------------ matrix */
 .matrix { grid-area: matrix; display: flex; justify-content: center; align-items: flex-start; }
 .bezel {
   width: var(--m); max-width: 100%; aspect-ratio: 1;
   padding: calc(var(--m) * .018);
-  border-radius: 16px;
-  background: linear-gradient(145deg, #1a1d23, #0e1014);
-  box-shadow: inset 0 2px 3px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.07),
-              0 1px 0 rgba(255,255,255,.09), 0 -1px 0 rgba(0,0,0,.6);
+  border-radius: var(--r);
+  background: #08090c;
+  /* the frame has the colour of the layer being edited */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, #08090c);
+  transition: box-shadow .25s;
 }
-#grid { display: block; width: 100%; height: 100%; border-radius: 11px; touch-action: none; cursor: crosshair; }
+#grid { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 
 /* ------------------------------------------------------------ deck */
-.deck { grid-area: deck; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.deck { --dg: 10px; grid-area: deck; display: flex; flex-direction: column; gap: var(--dg); min-width: 0; }
 .layers { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)) auto; gap: 8px; }
-.lkey { flex-direction: column; gap: 3px; min-height: 50px; padding: 4px 6px; }
+.lkey { flex-direction: column; gap: 3px; min-height: 54px; padding: 4px 4px 11px; }
 .lkey .num { font-size: 17px; line-height: 1; font-weight: 700; letter-spacing: 0; }
-.lkey .sub { font-size: 9.5px; letter-spacing: .12em; color: var(--ink-dim); }
+.lkey .sub { font-size: 10px; letter-spacing: .06em; color: var(--ink-dim); white-space: nowrap; }
+/* each layer's colour, always in view; it flares when the layer sounds */
+.lkey .bar { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 3px; background: color-mix(in srgb, var(--lc) 45%, #14171c); }
+.lkey .bar i { position: absolute; inset: 0; background: var(--lc); box-shadow: 0 0 10px var(--lc); opacity: 0; }
+.lkey.latched .bar { background: var(--lc); }
+.lkey.latched .bar i { background: #fff; }
+.lkey.is-muted .bar { background: var(--led-off); } .lkey.is-muted .sub { opacity: .75; }
 .lkey .leds { position: absolute; inset: 6px 6px auto 6px; display: flex; justify-content: space-between; pointer-events: none; }
-.lkey .leds .led { width: 6px; height: 6px; }
+.lkey .leds .led:not(.on), .lkey .leds .s { visibility: hidden; }   /* the key's own outline shows the choice; only MUTE needs a light */
 .lkey .leds .m { --lc: var(--mute); }
-.lkey.latched .num { color: var(--lc); text-shadow: 0 0 10px color-mix(in srgb, var(--lc) 60%, transparent); }
+.lkey.latched .num { color: var(--lc); }
 .mkey { min-width: 64px; flex-direction: column; gap: 4px; font-size: 11px; }
 .mkey .led { --lc: var(--mute); }
 
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 3px; border-radius: 9px; background: var(--well);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.07); }
-.tab { min-height: 34px; border: 0; background: transparent; border-radius: 6px; font-weight: 600; font-size: 11.5px; letter-spacing: .16em;
+/* Folder tabs. The tab in use has the colour of the page under it and opens into
+   it; the others stand behind, darker and lower. ::before is the open tab, so it
+   can slide; --tab is set by syncTabs(). */
+.tabs { --page: #20262f; --frame: #465063; --tg: 4px; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--tg); margin-bottom: calc(-1 * var(--dg)); }
+.tabs::before { content: ""; box-sizing: border-box; position: absolute; top: 0; bottom: -1px; left: 0; width: calc((100% - 3 * var(--tg)) / 4); border-radius: var(--r) var(--r) 0 0;
+  transform: translateX(calc(var(--tab, 0) * (100% + var(--tg)))); background: var(--page); border: 1px solid var(--frame); border-bottom: 0; box-shadow: inset 0 2px 0 var(--vfd), 0 -2px 8px rgba(0,0,0,.3); }
+@media (prefers-reduced-motion: no-preference) { .tabs::before { transition: transform .22s cubic-bezier(.3, .9, .3, 1); } }
+.tab { position: relative; min-height: 40px; margin-top: 4px; padding: 0; border: 1px solid #2b323d; border-bottom: 0; background: linear-gradient(180deg, #171b21, #0f1216); border-radius: var(--r) var(--r) 0 0; font-weight: 600; font-size: 11.5px; letter-spacing: .16em;
   color: var(--ink-dim); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.tab .led { width: 5px; height: 5px; }
-.tab[aria-selected="true"] { color: #e6ecf4; background: linear-gradient(180deg, #3b424d, #2a2f37); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px rgba(0,0,0,.6); }
-.tab[aria-selected="true"] .led { background: var(--vfd); box-shadow: 0 0 5px var(--vfd); }
+.tab .led { display: none; }
+.tab[aria-selected="true"] { background: none; border-color: transparent; color: #f0f4fa; }
+@media (hover: hover) { .tab:not([aria-selected="true"]):hover { background: #1c2129; color: var(--ink); } }
+.tab:focus-visible { outline: 2px solid var(--vfd); outline-offset: -4px; }
+/* the page: one frame that the open tab is part of */
+.device:not([data-layout="desk"]) .panels { background: linear-gradient(180deg, #20262f, #15181e 160px); border-radius: 0 0 var(--r) var(--r); box-shadow: inset 0 0 0 1px #465063; }
+.device:not([data-layout="desk"]) .panel { background: none; border-color: transparent; box-shadow: none; }
 
 .panels { display: grid; gap: 10px; min-width: 0; }
 .device[data-layout="desk"] .tabs { display: none; }
-.device[data-layout="desk"] .panels { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-content: start; }
+/* the two columns divide at different heights: VOICE is taller than SCALE, and MIX
+   is shorter than FILE, so the voice keys get their room without a taller page */
+.device[data-layout="desk"] .panels { flex: 1; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: auto auto 1fr; }
+.device[data-layout="desk"] .panel[data-tab="voice"] { grid-area: 1 / 1 / span 2; } .device[data-layout="desk"] .panel[data-tab="scale"] { grid-area: 1 / 2; }
+.device[data-layout="desk"] .panel[data-tab="mix"] { grid-area: 3 / 1; } .device[data-layout="desk"] .panel[data-tab="file"] { grid-area: 2 / 2 / span 2; }
+.device[data-layout="desk"] .waves { grid-auto-rows: 62px; } .device[data-layout="desk"] .wkey { gap: 7px; } .device[data-layout="desk"] .wkey svg { width: 30px; height: 14px; }
 .device:not([data-layout="desk"]) .panel:not(.on) { display: none; }
 
 .panel {
   position: relative; min-width: 0;
-  padding: 22px 12px 12px;
-  border-radius: 11px;
-  background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(0,0,0,.08));
-  border: 1px solid rgba(0,0,0,.55);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 0 rgba(255,255,255,.04);
+  padding: 24px 12px 12px;
+  border-radius: var(--r);
+  background: linear-gradient(180deg, #1c2028, #15181e);
+  border: 1px solid #0a0c0f;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(255,255,255,.04);
   display: flex; flex-direction: column; gap: 12px;
 }
-.panel > h2 { /* silkscreened group title, bracketed */
+.panel > h2 { /* group title */
   position: absolute; top: 6px; left: 12px; right: 12px; margin: 0;
   display: flex; align-items: center; gap: 8px;
   font-size: 10px; font-weight: 600; letter-spacing: .24em; color: var(--ink-dim);
 }
-.panel > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(123,134,154,.45), rgba(123,134,154,0)); }
+.panel > h2::after { content: none; }
 .row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
 .row > * { flex: 1 1 0; min-width: 0; }
 
-.waves { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
-.wkey { min-height: 44px; flex-direction: column; gap: 2px; font-size: 10.5px; padding: 4px 4px; }
-.wkey svg { width: 30px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
-.wkey.latched { color: var(--lc); text-shadow: 0 0 8px color-mix(in srgb, var(--lc) 60%, transparent); }
-.wkey .led { position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; }
+/* ten voices, five to a row in every layout */
+.waves { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); grid-auto-rows: minmax(48px, 1fr); gap: 7px 6px; }
+.wkey { min-height: 48px; flex-direction: column; gap: 4px; font-size: 10px; letter-spacing: .05em; padding: 4px 2px; }
+.wkey svg { width: 26px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; opacity: .9; }
+.wkey.latched { color: var(--lc); }
+.wkey .led { display: none; }
 
 .stepper { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 6px; align-items: stretch; }
 .stepper .key { min-width: 46px; padding: 0; font-size: 15px; }
 .lcd { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 0; padding: 3px 8px;
-  border-radius: 6px; background: radial-gradient(140% 120% at 50% 0%, #0b1a18, #040807 70%); border: 1px solid #000;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.07);
-  font-family: var(--f-disp); color: var(--vfd); text-shadow: 0 0 6px rgba(87,224,200,.5); white-space: nowrap; overflow: hidden; }
-.lcd small { font-family: var(--f-label); font-size: 9px; letter-spacing: .2em; color: var(--vfd-dim); text-shadow: none; font-weight: 600; }
-.lcd span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  border-radius: var(--r); background: linear-gradient(180deg, #060a0b, #0b1213); border: 1px solid var(--edge); box-shadow: var(--sunk);
+  font-family: var(--f-lcd); font-synthesis: none; color: var(--vfd); white-space: nowrap; overflow: hidden; }
+.lcd small { font-family: var(--f-label); font-size: 9px; letter-spacing: .2em; color: var(--vfd-dim); font-weight: 600; }
+.lcd span { font-size: min(var(--lcd), 15px); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-/* faders: a slot in the panel with a ridged cap riding in it */
-.fader { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; align-items: center; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 6px; }
+/* faders: a sunk channel that fills with light, and a raised rectangular cap */
+.fader { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; align-items: center; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: var(--r); }
 .fader .lab { font-size: 10.5px; font-weight: 600; letter-spacing: .18em; color: var(--ink); }
-.fader output { font-family: var(--f-disp); font-size: 11.5px; color: var(--vfd); text-shadow: 0 0 6px rgba(87,224,200,.45); font-variant-numeric: tabular-nums; }
+.fader output { font-family: var(--f-lcd); font-synthesis: none; font-size: min(var(--lcd), 15px); line-height: 1; color: var(--vfd); }
 .slot { grid-column: 1 / -1; position: relative; height: 30px; }
-.slot::before { /* the slot */
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px;
-  background: var(--well); box-shadow: inset 0 2px 3px rgba(0,0,0,.95), 0 1px 0 rgba(255,255,255,.08);
-}
-.slot::after { /* printed scale */
-  content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 4px;
-  background: repeating-linear-gradient(90deg, rgba(123,134,154,.5) 0 1px, transparent 1px calc(10% - .1px));
-}
-.slot .fill { position: absolute; left: 2px; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--vfd); opacity: .55; box-shadow: 0 0 6px var(--vfd); }
-.slot .capf {
-  position: absolute; top: 2px; width: 22px; height: 24px; margin-left: -11px; border-radius: 4px;
-  background:
-    repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 1px, rgba(255,255,255,.06) 1px 2px, transparent 2px 4px) center / 12px 14px no-repeat,
-    linear-gradient(180deg, #59616e, #343a43 55%, #22262c);
-  border: 1px solid #07080a;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 2px 0 #090a0d, 0 3px 5px rgba(0,0,0,.5);
-}
-.slot .capf::after { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; background: var(--vfd); opacity: .8; border-radius: 1px; box-shadow: 0 0 4px var(--vfd); }
+.slot::before { content: ""; position: absolute; inset: 9px 0; border-radius: var(--r); background: var(--well); border: 1px solid var(--edge); box-shadow: var(--sunk); }
+.slot .fill { position: absolute; left: 1px; top: 11px; bottom: 11px; border-radius: 1px; background: linear-gradient(180deg, rgba(0,0,0,.25), transparent 60%) color-mix(in srgb, var(--vfd) 52%, var(--well)); transition: background-color .2s; }
+.slot .capf { position: absolute; top: 2px; bottom: 3px; width: 18px; margin-left: -9px; border-radius: var(--r); border: 1px solid var(--edge);
+  background: linear-gradient(var(--vfd), var(--vfd)) center / 2px 12px no-repeat, var(--shade) #434c59; box-shadow: var(--raised); }
+@media (hover: hover) { .fader:hover .capf { background-color: #505a69; } }
+.fader.drag .fill { background-color: color-mix(in srgb, var(--vfd) 72%, var(--well)); }
+.fader.drag .capf { background-color: #5b6676; }
 
 /* the KEY selector is a little keyboard */
-.piano { position: relative; height: 64px; display: flex; border-radius: 6px; padding: 4px; background: var(--well);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.07); }
-.pk { position: relative; border: 1px solid #07080a; cursor: pointer; padding: 0; display: flex; align-items: flex-end; justify-content: center;
-  font-family: var(--f-label); font-size: 10px; font-weight: 700; padding-bottom: 4px; touch-action: manipulation; }
-.pk.w { flex: 1; height: 100%; margin-right: -1px; border-radius: 0 0 4px 4px;
-  background: linear-gradient(180deg, #c9ced6, #eef1f5 30%, #dfe3e9); color: #4a5260; box-shadow: inset 0 -3px 0 #b6bcc6, 0 1px 1px rgba(0,0,0,.4); }
-.pk.b { position: absolute; top: 4px; height: 58%; width: 9%; margin-left: -4.5%; z-index: 2; border-radius: 0 0 3px 3px;
-  background: linear-gradient(180deg, #1c1f24, #2f343c 85%, #3c424b); color: #8b94a3; font-size: 8px;
-  box-shadow: inset 0 -3px 0 #101216, 0 2px 2px rgba(0,0,0,.6); }
-.pk.on.w { background: linear-gradient(180deg, #a6efe2, #d9fbf5 40%, #c3f3ea); color: #0d4a40; box-shadow: inset 0 -1px 0 #8fd9cb, 0 0 10px rgba(87,224,200,.6); }
-.pk.on.b { background: linear-gradient(180deg, #0e3b35, #1f7a6c 85%, #2fa391); color: #d9fbf5; box-shadow: 0 0 10px rgba(87,224,200,.7); }
+.piano { position: relative; height: 64px; display: flex; border-radius: var(--r); padding: 4px; background: var(--well); border: 1px solid var(--edge); box-shadow: var(--sunk); }
+.pk { position: relative; border: 1px solid var(--well); cursor: pointer; padding: 0; display: flex; align-items: flex-end; justify-content: center;
+  font-family: var(--f-label); font-size: 10px; font-weight: 700; padding-bottom: 4px; touch-action: manipulation; transition: background-color .15s; }
+.pk.w { flex: 1; height: 100%; margin-right: -1px; background: linear-gradient(180deg, rgba(0,0,0,.16), transparent 30%) #d6dce5; color: #3f4755; box-shadow: inset 0 -3px 0 rgba(20,30,45,.22), inset 1px 0 0 rgba(255,255,255,.5); border-radius: 0 0 2px 2px; }
+.pk.b { position: absolute; top: 4px; height: 58%; width: 9%; margin-left: -4.5%; z-index: 2; background: var(--shade) #20252d; color: #a4afc1; font-size: 8px; padding-bottom: 5px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -3px 0 rgba(0,0,0,.4), 0 2px 3px rgba(0,0,0,.55); border-radius: 0 0 2px 2px; }
+.pk.on.w { background-color: var(--vfd); color: #06332b; }
+.pk.on.b { background-color: #1f8f7d; color: #eafffa; }
 
 .slots { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7px; }
 .skey { min-height: 40px; font-size: 14px; letter-spacing: 0; font-weight: 700; }
@@ -281,63 +288,99 @@ button { font: inherit; color: inherit; }
 .skey.armed { color: #ffd38a; }
 .key.save.lit .led { --lc: #ffb24c; }
 textarea {
-  width: 100%; min-height: 110px; resize: vertical; padding: 8px; border-radius: 6px; border: 1px solid #000;
-  background: #040807; color: var(--vfd); font: 11px/1.25 var(--f-disp); box-shadow: inset 0 2px 4px rgba(0,0,0,.9);
+  width: 100%; min-height: 110px; resize: vertical; padding: 8px; border-radius: var(--r); border: 1px solid var(--edge); box-shadow: var(--sunk);
+  background: var(--well); color: var(--vfd); font: 11px/1.25 var(--f-disp);
 }
 .subhead { margin: 2px 0 -4px; display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: .24em; color: var(--ink-dim); }
-.subhead::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(123,134,154,.45), rgba(123,134,154,0)); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .row > .stepper.ex, .row > .seg { flex: 1 1 140px; }
+.device[data-layout="desk"] .row > :is(.stepper.ex, .seg) { flex-basis: 100%; }
+/* a narrow deck: STRINGS and SQUARE need smaller letters to stay on their keys */
+.device[data-layout="desk"] .waves { container-type: inline-size; column-gap: 5px; }
+@container (max-width: 262px) { .device[data-layout="desk"] .wkey { font-size: 9px; letter-spacing: 0; padding-inline: 1px; } }
+/* these four share the narrowest row; STORE has a lamp as well */
+.device[data-layout="desk"] :is(#btSave, #btCopy, #btText, #btOpen) { padding: 0 2px; font-size: 10px; letter-spacing: .06em; gap: 4px; }
+.device[data-layout="desk"] #btSave .led { width: 5px; height: 5px; }
 .seg .key { white-space: nowrap; }
 .seg .key { padding: 0 6px; font-size: 10.5px; letter-spacing: .1em; gap: 5px; }
 .seg .key .led { width: 5px; height: 5px; }
 .key.wav { min-height: 44px; }
-.key.wav .led { --lc: #ff5a6e; }
 .key.wav.lit { color: #ffb3bd; }
 .note { margin: 0; font-size: 11px; color: var(--ink-dim); letter-spacing: .02em; line-height: 1.4; }
 .help { font-size: 10.5px; color: var(--ink-dim); letter-spacing: .04em; line-height: 1.5; margin: 0; }
-.help kbd { font-family: var(--f-disp); font-size: 9.5px; color: var(--ink); padding: 0 3px; border-radius: 3px; background: rgba(255,255,255,.06); }
+.help kbd { font-family: var(--f-disp); font-size: 9.5px; color: var(--ink); padding: 0 3px; border-radius: var(--r); background: rgba(255,255,255,.06); }
 .device:not([data-layout="desk"]) .help { display: none; }
 
-/* portrait: the six voices on one row, so the whole deck fits under the matrix */
-.device:not([data-layout="desk"]) .waves { grid-template-columns: repeat(6, minmax(0,1fr)); gap: 5px; }
-.device:not([data-layout="desk"]) .wkey { font-size: 8.5px; letter-spacing: .06em; min-height: 46px; padding: 3px 1px; }
-.device:not([data-layout="desk"]) .wkey svg { width: 24px; }
-.device:not([data-layout="desk"]) .lkey { min-height: 46px; }
+/* octave, CLEAR and RANDOM share a line wherever the deck is wide enough,
+   so the whole deck still fits under the matrix on a phone */
+.tools .stepper { flex: 1 1 100%; }
+.device:not([data-layout="desk"]) .tools { flex-wrap: nowrap; }
+.device:not([data-layout="desk"]) .tools .stepper { flex: 1.8 1 0; }
+.device:not([data-layout="desk"]) .tools .stepper .key { min-width: 40px; }
+.device:not([data-layout="desk"]) .tools > .key { padding: 0 4px; }
+:is(.tools, .ex) .lcd { padding-inline: 2px; } :is(.tools, .ex) .lcd small { letter-spacing: .12em; }
+.device[data-layout="port"] .waves { grid-auto-rows: 46px; gap: 6px 5px; } .device[data-layout="port"] .wkey { min-height: 0; gap: 3px; }
+.device[data-layout="port"] .wkey svg { width: 28px; height: 13px; }
+.device[data-layout="port"] .lkey { min-height: 50px; }
+.device[data-layout="port"] .panel[data-tab="mix"] { gap: 4px; }   /* no taller than VOICE, so the matrix keeps its size */
 .device:not([data-layout="desk"]) .panel { gap: 10px; }
 /* landscape: the deck never grows past the matrix; its page scrolls inside */
 .device[data-layout="land"] { height: calc(var(--m) + 40px); grid-template-rows: auto minmax(0,1fr); }
 .device[data-layout="land"] .deck { min-height: 0; }
-.device[data-layout="land"] .panels { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: 11px; scrollbar-width: thin; }
+.device[data-layout="land"] .panels { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .device[data-layout="land"] .panel { min-height: 100%; }
+/* with height to spare, the voice keys grow into it */
+.device[data-layout="land"] .waves { flex: 1 1 auto; max-height: 159px; }
+@media (min-height: 600px) { .device[data-layout="land"] .wkey { font-size: 12px; letter-spacing: .08em; gap: 8px; } .device[data-layout="land"] .wkey svg { width: 37px; height: 17px; stroke-width: 1.4; } }
+/* a phone on its side: the voices and the row under them fit without scrolling */
+@media (max-height: 480px) {
+  .device[data-layout="land"] .waves { flex: none; grid-auto-rows: 36px; }
+  .device[data-layout="land"] .wkey { min-height: 0; gap: 1px; padding: 1px 2px; } .device[data-layout="land"] .wkey svg { width: 22px; height: 10px; }
+  .device[data-layout="land"] .lkey { min-height: 48px; } .device[data-layout="land"] .panel { gap: 7px; padding: 21px 12px 8px; }
+  .device[data-layout="land"] .tab { min-height: 34px; }
+  .device[data-layout="land"] .tools .key { min-height: 34px; } .device[data-layout="land"] .deck { --dg: 8px; }
+}
+.device[data-layout="desk"] { --lcd: 20px; } .device[data-layout="desk"] .display { row-gap: 0; } .device[data-layout="desk"] .rd-main { line-height: 1; }
+/* except on a large window, a message takes both lines of the display */
+.device:not([data-layout="desk"]) .display:has(.rd-sub.msg) .rd-main { display: none; }
+.device:not([data-layout="desk"]) .rd-sub.msg { grid-row: 1 / span 2; white-space: normal; }
+.device:not([data-layout="desk"]) .rd-sub.msg .rd-msg { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; overflow-wrap: anywhere; }
+@media (max-height: 480px) { .rd-step i { display: none; } .device[data-layout="land"] .tools { margin-bottom: 14px; } }
 /* compact phones */
 @media (max-width: 420px) {
-  .device { padding: 24px 10px 10px; gap: 10px; border-radius: 18px; }
+  .device { --lcd: 13.333px; }
+  .device { padding: 24px 10px 10px; gap: 10px; }
   .stage { padding-inline: 10px; padding-block: 8px; }
-  .brand { left: 20px; right: 20px; } .brand small { display: none; }
-  .instkey { right: 18px; top: 3px; }
+  .brand { left: 11px; right: 11px; } .brand small { display: none; }
+  .instkey { right: 10px; top: 3px; }
   .key.play { min-width: 70px; }
-  .rd-tempo .big { font-size: 21px; }
-  .rd-main { font-size: 11px; }
+  .rd-tempo .big { font-size: 26px; } .display:has(.rd-sub.msg) .rd-tempo { display: none; }   /* and the tempo's place */
+  .rd-step i, .rd-step .ann { display: none; }
+}
+@media (max-width: 380px) {
+  .device { --lcd: 12px; }
+  .device:not([data-layout="desk"]) .tools .stepper .key { min-width: 32px; }
+  .tools .lcd small { font-size: 8px; letter-spacing: .06em; }
+  .rd-tempo .unit { display: none; }
+  .tools > .key { font-size: 11px; letter-spacing: .08em; }
 }
 .drop { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(4,8,7,.8); color: var(--vfd);
   font: 600 14px var(--f-disp); letter-spacing: .1em; z-index: 10; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .key { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .key { transition: color .15s; } }
 </style>
 
 <div class="stage">
 <main class="device" id="device" data-layout="port">
   <div class="brand" aria-label="Tenori-Loop"><span>TENORI-LOOP</span><small>16 × 16 MATRIX SEQUENCER</small></div>
   <button class="instkey" id="btInstall" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v5M2.6 3.8 5 6.2 7.4 3.8M1.5 8.5h7"/></svg>INSTALL</button>
-  <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
 
   <header class="top">
-    <div class="display" aria-live="polite">
-      <div class="rd-main" id="rdMain"><b>A</b> MINOR PENT</div>
+    <div class="display">
+      <div class="rd-main"><span id="rdMain"><b>A</b> MINOR PENT</span><span class="rd-step" id="rdStep">--/16</span></div>
       <div class="rd-tempo"><span class="big" id="rdBpm">112</span><span class="unit">BPM</span></div>
-      <div class="rd-sub"><span id="rdStep">STEP --/16</span><canvas id="scope" aria-hidden="true"></canvas><span class="rd-msg" id="rdMsg"></span></div>
+      <div class="rd-sub" id="rdSub"><span class="rd-voice" id="rdVoice">L1 PLUCK</span><span class="rd-note" id="rdNote"></span><canvas id="scope" aria-hidden="true"></canvas><span class="rd-msg" id="rdMsg" role="status"></span></div>
     </div>
-    <button class="key play" id="btPlay" aria-pressed="false" title="Play / stop (space)"><span class="led"></span><span id="playLabel">PLAY</span></button>
+    <button class="key play" id="btPlay" aria-pressed="false" title="Play / stop (space)"><span class="led"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M5 3 L13 8 L5 13 Z"/></svg><span id="playLabel">PLAY</span></button>
   </header>
 
   <section class="matrix" aria-label="Step matrix">
@@ -358,12 +401,12 @@ textarea {
       <section class="panel" data-tab="voice" role="tabpanel">
         <h2 id="voiceTitle">LAYER 1 · VOICE</h2>
         <div class="waves" id="waves"></div>
-        <div class="stepper">
-          <button class="key" id="octDn" aria-label="Octave down">−</button>
-          <div class="lcd"><small>OCTAVE</small><span id="octVal">0</span></div>
-          <button class="key" id="octUp" aria-label="Octave up">+</button>
-        </div>
-        <div class="row">
+        <div class="row tools">
+          <div class="stepper">
+            <button class="key" id="octDn" aria-label="Octave down">−</button>
+            <div class="lcd"><small>OCTAVE</small><span id="octVal">0</span></div>
+            <button class="key" id="octUp" aria-label="Octave up">+</button>
+          </div>
           <button class="key" id="btClear" title="Clear this layer (c)">CLEAR</button>
           <button class="key" id="btRand" title="Random pattern on this layer (r)">RANDOM</button>
         </div>
@@ -419,7 +462,7 @@ textarea {
             <button class="key" id="btSeamless" title="Cut exactly on the loop, with the previous pass's echoes already sounding, so the file repeats cleanly"><span class="led"></span>LOOP</button>
           </div>
         </div>
-        <button class="key wav" id="btWav" title="Render the pattern to a WAV file (w)"><span class="led"></span>SAVE AUDIO</button>
+        <button class="key wav" id="btWav" title="Render the pattern to a WAV file (w)">SAVE AUDIO</button>
         <p class="note" id="exNote"></p>
       </section>
     </div>
@@ -442,6 +485,7 @@ var TENORI = (function () {
 // everything lives in this closure: global loads are slow in some hosts
 var GRID = 16, LAYERS = 4;
 var W_SINE = 0, W_TRI = 1, W_SAW = 2, W_SQR = 3, W_BELL = 4, W_PLUCK = 5;
+var W_KEYS = 6, W_WOOD = 7, W_ORGAN = 8, W_STRINGS = 9;
 var SCALE_STEPS = [
   [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 8, 11],
   [0, 2, 3, 5, 7, 9, 10], [0, 1, 3, 5, 7, 8, 10], [0, 2, 4, 6, 7, 9, 11],
@@ -452,7 +496,9 @@ var BASE_MIDI = 48;                         // C3 on the bottom row at octave 0
 var LAYER_GAIN = [0.95, 0.80, 0.75, 0.70];
 // Per-waveform trim so a row sounds equally loud whichever voice plays it.
 // Measured by test/audio.js (RMS over the first 250 ms at A3, A4 and A5).
-var WAVE_GAIN = [1.00, 1.00, 0.60, 0.50, 1.00, 0.85];
+// The last four are matched by loudness as heard (K-weighted, same test), because
+// two of them swell or hold and have no comparable first 250 ms.
+var WAVE_GAIN = [1.00, 1.00, 0.60, 0.50, 1.00, 0.85, 0.80, 1.32, 0.38, 0.69];
 
 // Bell: a struck metal bar, built from its own vibration modes rather than
 // from FM. Ratios 2.76, 5.40 and 8.93 are the free-free bar modes of a
@@ -468,6 +514,25 @@ var BELL_MODES = [
   [8.933, 0.07, 0.06]
 ];
 var NMODES = BELL_MODES.length;
+
+// Wood: a marimba bar. Its underside is carved until the second mode sits two
+// octaves up and the third about three octaves and a third, so it sounds round
+// where the Bell shimmers. The last mode is the mallet itself, gone in a few ms.
+var WOOD_MODES = [
+  [1.000, 1.00, 0.95],
+  [3.985, 0.44, 0.34],
+  [9.870, 0.24, 0.12],
+  [6.270, 0.38, 0.03]
+];
+
+// Organ: drawbars, as multiples of the note an octave below, so every partial
+// comes from one phase and they stay locked. 16', 5 1/3', 8', 4', 2 2/3', 2'.
+var DRAWBARS = [[1, 0.42], [3, 0.30], [2, 1.00], [4, 0.46], [6, 0.24], [8, 0.16]];
+var NBARS = DRAWBARS.length;
+var ROTOR_HZ = 5.8;
+
+// Strings: three sawtooths, one centred and two a few cents either side.
+var STRING_DETUNE = [1, Math.pow(2, 6 / 1200), Math.pow(2, -6 / 1200)];
 
 var SIN_N = 4096;
 var SIN_T = new Float32Array(SIN_N + 1);
@@ -504,13 +569,21 @@ function makeVoice(ksMax) {
     nm: 0, mph: new Float64Array(NMODES), minc: new Float64Array(NMODES),
     mamp: new Float32Array(NMODES), mdec: new Float32Array(NMODES),
     fmI: 0, fmDec: 1,
+    // keys, organ, strings: samples left before the release, slow oscillator,
+    // tine partial, and the strings' two-pole filter for each side
+    hold: 0, lfo: 0, tineK: 0, tineA: 0, tineDec: 1,
+    lpA: 0, l1: 0, l2: 0, r1: 0, r2: 0,
     // pluck
     ks: new Float32Array(ksMax), ksLen: 2, ksIdx: 0, ksG: 0.99,
     apC: 0, apX: 0, apY: 0, prev: 0, hpX: 0, hpY: 0
   };
 }
 
-function level(v) { return v.wave === W_BELL ? v.env * v.mamp[0] : v.env; }
+function level(v) {
+  if (v.wave === W_BELL || v.wave === W_WOOD) return v.env * v.mamp[0];
+  if (v.wave === W_STRINGS && v.attacking) return 1;   // a swell starts silent, but it isn't a spare voice
+  return v.env;
+}
 
 function TenoriEngine(sr, maxVoice) {
   var E = {};
@@ -560,19 +633,7 @@ function TenoriEngine(sr, maxVoice) {
     if (wv === W_BELL) {
       v.atkInc = 1 / (0.0015 * sr);               // a mallet, not a bow
       v.envDec = Math.pow(0.0004, 1 / (Math.max(0.05, len) * 6 * sr));
-      var nm = 0;
-      for (var k = 0; k < NMODES; k++) {
-        var f = freq * BELL_MODES[k][0];
-        if (f > sr * 0.42) break;                 // nothing to say above Nyquist
-        // high modes of a high note die faster, as they do on a real bar
-        var t = Math.max(0.04, len * BELL_MODES[k][2] / (1 + f / 6000));
-        v.mph[nm] = k * 0.13;                     // decorrelate the onsets a little
-        v.minc[nm] = f / sr;
-        v.mamp[nm] = BELL_MODES[k][1];
-        v.mdec[nm] = Math.pow(0.001, 1 / (t * sr));
-        nm++;
-      }
-      v.nm = nm;
+      strike(v, BELL_MODES, freq, len, 0.04, 6000);
       v.fmI = accent ? 0.085 : 0.06;              // brief hammer brightness (turns)
       v.fmDec = Math.pow(0.001, 1 / (0.09 * sr));
     } else if (wv === W_PLUCK) {
@@ -580,6 +641,42 @@ function TenoriEngine(sr, maxVoice) {
       v.env = 1;                                  // the string is the attack
       v.attacking = false;
       v.envDec = Math.pow(0.0004, 1 / (Math.max(0.05, len) * 2.1 * sr));
+    } else if (wv === W_WOOD) {
+      v.atkInc = 1 / (0.001 * sr);
+      v.envDec = Math.pow(0.0004, 1 / (Math.max(0.05, len) * 6 * sr));
+      strike(v, WOOD_MODES, freq, len, 0.028, 3500);
+      v.fmI = accent ? 0.05 : 0.03;
+      v.fmDec = Math.pow(0.001, 1 / (0.03 * sr));
+    } else if (wv === W_KEYS) {
+      // An electric piano: a sine bent by itself, which adds harmonics in tune,
+      // bright when struck and nearly pure as it fades. High notes are bent
+      // less. A short high partial is the hammer meeting the tine.
+      v.atkInc = 1 / (0.0015 * sr);
+      v.envDec = Math.pow(0.001, 1 / (Math.max(0.12, len * 1.25) * sr));
+      v.mph[0] = 0; v.minc[0] = Math.min(freq * 1.0009 / sr, 0.45);
+      v.fmI = (accent ? 0.38 : 0.28) / (1 + freq / 1600);
+      v.fmDec = Math.pow(0.16, 1 / (Math.max(0.12, len) * sr));
+      v.tineK = freq * 14 < sr * 0.42 ? 14 : freq * 7 < sr * 0.42 ? 7 : 0;
+      v.tineA = v.tineK ? (accent ? 0.20 : 0.13) : 0;
+      v.tineDec = Math.pow(0.001, 1 / (0.16 * sr));
+    } else if (wv === W_ORGAN) {
+      // Held at full level for the note's length, then let go: the only voices
+      // here that do so are this one and Strings.
+      v.inc = v.inc * 0.5;
+      v.atkInc = 1 / (0.003 * sr);
+      v.hold = Math.round(len * 0.75 * sr);
+      v.envDec = Math.pow(0.001, 1 / (Math.max(0.05, len * 0.25) * sr));
+      for (var b = 0; b < NBARS; b++) v.mamp[b] = freq * 0.5 * DRAWBARS[b][0] < sr * 0.42 ? DRAWBARS[b][1] : 0;
+      v.lfo = 0;
+      v.fmI = freq * 3 < sr * 0.42 ? (accent ? 0.6 : 0.4) : 0;   // percussion on the third harmonic
+      v.fmDec = Math.pow(0.001, 1 / (0.22 * sr));
+    } else if (wv === W_STRINGS) {
+      v.atkInc = 1 / ((0.03 + 0.16 * len) * sr);                 // a bow, not a hammer
+      v.hold = Math.round(len * 0.35 * sr);
+      v.envDec = Math.pow(0.001, 1 / ((0.08 + len * 0.75) * sr));
+      for (var q = 0; q < 3; q++) { v.mph[q] = q * 0.11; v.minc[q] = Math.min(freq * STRING_DETUNE[q] / sr, 0.45); }
+      v.lpA = 1 - Math.exp(-2 * Math.PI * Math.min(sr * 0.3, (accent ? 900 : 650) + freq * 3) / sr);
+      v.l1 = 0; v.l2 = 0; v.r1 = 0; v.r2 = 0;
     }
 
     var p = Math.max(-1, Math.min(1, pan));
@@ -587,6 +684,23 @@ function TenoriEngine(sr, maxVoice) {
     v.ampL = g * Math.cos((p + 1) * Math.PI * 0.25);
     v.ampR = g * Math.sin((p + 1) * Math.PI * 0.25);
     v.active = true;
+  }
+
+  // Sets up a struck bar from its table of vibration modes.
+  function strike(v, modes, freq, len, minT, damp) {
+    var nm = 0;
+    for (var k = 0; k < modes.length; k++) {
+      var f = freq * modes[k][0];
+      if (f > sr * 0.42) { if (modes === BELL_MODES) break; continue; }   // nothing to say above Nyquist
+      // high modes of a high note die faster, as they do on a real bar
+      var t = Math.max(minT, len * modes[k][2] / (1 + f / damp));
+      v.mph[nm] = k * 0.13;                     // decorrelate the onsets a little
+      v.minc[nm] = f / sr;
+      v.mamp[nm] = modes[k][1];
+      v.mdec[nm] = Math.pow(0.001, 1 / (t * sr));
+      nm++;
+    }
+    v.nm = nm;
   }
 
   // Extended Karplus-Strong. The loop is the delay line, a two-point average
@@ -659,7 +773,7 @@ function TenoriEngine(sr, maxVoice) {
     var end = off + n;
     var wave = v.wave;
 
-    if (wave === W_BELL) {
+    if (wave === W_BELL || wave === W_WOOD) {
       var nm = v.nm, mph = v.mph, minc = v.minc, mamp = v.mamp, mdec = v.mdec;
       var fmI = v.fmI, fmDec = v.fmDec;
       for (i = off; i < end; i++) {
@@ -717,6 +831,76 @@ function TenoriEngine(sr, maxVoice) {
       v.env = env;
       v.attacking = false;
       if (env < 0.0001) v.active = false;
+      return;
+    }
+
+    if (wave === W_KEYS) {
+      var kp = v.phase, ki = v.inc, kq = v.mph[0], kj = v.minc[0], bend = v.fmI, bendDec = v.fmDec;
+      var tk = v.tineK, ta = v.tineA, tineDec = v.tineDec;
+      for (i = off; i < end; i++) {
+        s = sinT(kp + bend * sinT(kp)) + 0.4 * sinT(kq + bend * sinT(kq)) + ta * sinT(kp * tk);
+        kp += ki; if (kp >= 1) kp -= 1;
+        kq += kj; if (kq >= 1) kq -= 1;
+        bend *= bendDec; ta *= tineDec;
+        if (v.attacking) {
+          env += v.atkInc;
+          if (env >= 1) { env = 1; v.attacking = false; }
+        } else env *= v.envDec;
+        s *= env * 0.7;
+        L[i] += s * aL; R[i] += s * aR;
+      }
+      v.phase = kp; v.mph[0] = kq; v.fmI = bend < 1e-6 ? 0 : bend; v.tineA = ta < 1e-6 ? 0 : ta;
+      v.env = env;
+      if (!v.attacking && env < 0.0001) v.active = false;
+      return;
+    }
+
+    if (wave === W_ORGAN) {
+      var op = v.phase, oi = v.inc, lfo = v.lfo, li = ROTOR_HZ / sr, perc = v.fmI, percDec = v.fmDec, hold = v.hold;
+      var d = v.mamp, d0 = d[0], d1 = d[1], d2 = d[2], d3 = d[3], d4 = d[4], d5 = d[5];
+      for (i = off; i < end; i++) {
+        var rot = sinT(lfo);                      // the turning speaker: a little louder and sharper as it faces you
+        s = d0 * sinT(op) + d1 * sinT(op * 3) + d2 * sinT(op * 2) + d3 * sinT(op * 4) +
+            (d4 + perc) * sinT(op * 6) + d5 * sinT(op * 8);
+        op += oi * (1 + 0.0018 * rot); if (op >= 1) op -= 1;
+        lfo += li; if (lfo >= 1) lfo -= 1;
+        perc *= percDec;
+        if (v.attacking) {
+          env += v.atkInc;
+          if (env >= 1) { env = 1; v.attacking = false; }
+        } else if (hold > 0) hold--;
+        else env *= v.envDec;
+        s *= env * 0.45 * (1 + 0.10 * rot);
+        L[i] += s * aL; R[i] += s * aR;
+      }
+      v.phase = op; v.lfo = lfo; v.fmI = perc < 1e-6 ? 0 : perc; v.hold = hold;
+      v.env = env;
+      if (!v.attacking && env < 0.0001) v.active = false;
+      return;
+    }
+
+    if (wave === W_STRINGS) {
+      var sp = v.mph, si = v.minc, p0s = sp[0], p1s = sp[1], p2s = sp[2], i0 = si[0], i1 = si[1], i2 = si[2];
+      var l1 = v.l1, l2 = v.l2, r1 = v.r1, r2 = v.r2, lpA = v.lpA, held = v.hold;
+      for (i = off; i < end; i++) {
+        var mid = 0.7 * (2 * p0s - 1 - polyBlep(p0s, i0));
+        var up = 2 * p1s - 1 - polyBlep(p1s, i1), dn = 2 * p2s - 1 - polyBlep(p2s, i2);
+        p0s += i0; if (p0s >= 1) p0s -= 1;
+        p1s += i1; if (p1s >= 1) p1s -= 1;
+        p2s += i2; if (p2s >= 1) p2s -= 1;
+        var cut = lpA * (0.45 + 0.55 * env);      // the tone opens as the bow digs in
+        l1 += (mid + 0.8 * up + 0.3 * dn - l1) * cut; l2 += (l1 - l2) * cut;
+        r1 += (mid + 0.3 * up + 0.8 * dn - r1) * cut; r2 += (r1 - r2) * cut;
+        if (v.attacking) {
+          env += v.atkInc;
+          if (env >= 1) { env = 1; v.attacking = false; }
+        } else if (held > 0) held--;
+        else env *= v.envDec;
+        L[i] += l2 * env * 0.5 * aL; R[i] += r2 * env * 0.5 * aR;
+      }
+      sp[0] = p0s; sp[1] = p1s; sp[2] = p2s; v.l1 = l1; v.l2 = l2; v.r1 = r1; v.r2 = r2; v.hold = held;
+      v.env = env;
+      if (!v.attacking && env < 0.0001) v.active = false;
       return;
     }
 
@@ -843,7 +1027,10 @@ return { TenoriEngine: TenoriEngine, SCALE_STEPS: SCALE_STEPS, BASE_MIDI: BASE_M
 'use strict';
 // ============================================================== constants
 var GRID = 16, LAYERS = 4, SLOTS = 8;
-var WAVE_NAMES = ['Sine', 'Tri', 'Saw', 'Square', 'Bell', 'Pluck'];
+// New voices go at the end: pattern files store a voice by its number.
+var WAVE_NAMES = ['Sine', 'Tri', 'Saw', 'Square', 'Bell', 'Pluck', 'Keys', 'Wood', 'Organ', 'Strings'];
+var WAVE_HINTS = ['a pure, soft tone', 'mellow and hollow', 'bright and buzzy', 'reedy, like a game console', 'a struck metal bar',
+  'a plucked string', 'an electric piano', 'a marimba bar', 'drawbars, held for the whole note', 'bowed, swells in and holds'];
 var KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 var SCALE_NAMES = ['Major', 'Nat Minor', 'Harm Minor', 'Dorian', 'Phrygian', 'Lydian',
   'Mixolydian', 'Major Pent', 'Minor Pent', 'Blues', 'Whole Tone', 'Chromatic'];
@@ -852,6 +1039,7 @@ var LAYER_RGB = LAYER_COL.map(function (h) { return [parseInt(h.substr(1, 2), 16
 var FILE_MAGIC = 'TENORILOOP', FILE_VER = 1;
 var STORE = 'tenori-loop:';
 var COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+var CALM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
 var DSP_SRC = document.getElementById('dsp-src').textContent;
 var T = window.TENORI;   // the same engine runs here for the fallback and the pitch maths
@@ -957,132 +1145,62 @@ var displayStep = -1, stepAt = 0, stepLen = 0.125;
 function cellX(c) { return G.pad + c * G.cell; }
 function cellY(r) { return G.pad + (GRID - 1 - r) * G.cell; }
 
-// Pads are drawn once per size into sprites. Each one is a translucent
-// silicone key standing in a well cut into the panel: a dark well, a body
-// with a visible side wall, a frosted top face with a chamfered edge and a
-// satin highlight, and an LED behind it. Lit, the LED shines through the
-// face (white-hot core, coloured falloff), the side wall glows and light
-// spills into the well around the key.
+// The matrix is one sheet of dark glass with a fine grid printed on it. There
+// are no keys: a cell is only an area that senses touch, with a light under it.
+// Each state of a cell is drawn once per size into a sprite.
 function makeSprites(forceCs) {
   var cs = forceCs || Math.max(6, Math.round(G.cell));
   function mk(fn) { var c = document.createElement('canvas'); c.width = cs; c.height = cs; fn(c.getContext('2d')); return c; }
-  function rr(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
-  function mix(c, k, w) { return c.map(function (v) { return Math.round(v * k + 255 * (w || 0)); }).map(function (v) { return Math.min(255, v); }).join(','); }
+  function mix(c, k, w) { return c.map(function (v) { return Math.min(255, Math.round(v * k + 255 * (w || 0))); }).join(','); }
+  var ln = Math.max(1, Math.round(cs * 0.022));                   // the printed line, on the left and top of a cell
+  var l = ln, w = cs - ln, mid = l + w / 2;                       // the light fills the cell, up to the lines
 
-  var wi = cs * 0.035, ws = cs - 2 * wi, wr = ws * 0.24;          // the well
-  var pi = cs * 0.105, ps = cs - 2 * pi, pr = ps * 0.22;          // the key
-  var th = Math.max(1, cs * 0.055);                               // its side wall
-  var face = { l: pi, t: pi - th * 0.35, w: ps, h: ps - th * 0.6 };
-
-  // fine grain for the frosted silicone, shared by every sprite
-  var grain = document.createElement('canvas'); grain.width = cs; grain.height = cs;
-  (function () {
-    var gx = grain.getContext('2d'), im = gx.createImageData(cs, cs), seed = 1234567;
-    for (var i = 0; i < im.data.length; i += 4) {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      var v = seed % 255, on = v & 1;
-      im.data[i] = im.data[i + 1] = im.data[i + 2] = on ? 255 : 0;
-      im.data[i + 3] = (v % 9);
-    }
-    gx.putImageData(im, 0, 0);
-  })();
-
-  function well(x, lit) {
-    rr(x, wi, wi, ws, ws, wr);
-    var g1 = x.createLinearGradient(0, wi, 0, wi + ws);
-    g1.addColorStop(0, '#010203'); g1.addColorStop(1, '#0b0e12');
-    x.fillStyle = g1; x.fill();
-    if (lit) {                                                    // light escaping round the key
-      x.save(); x.clip();
-      var g2 = x.createRadialGradient(cs / 2, cs / 2, ps * 0.3, cs / 2, cs / 2, ws * 0.62);
-      g2.addColorStop(0, 'rgba(' + lit + ',.75)'); g2.addColorStop(1, 'rgba(' + lit + ',0)');
-      x.fillStyle = g2; x.fillRect(0, 0, cs, cs);
-      x.restore();
-    }
-    // the lower lip of the cut catches the room light
-    x.save(); rr(x, wi, wi, ws, ws, wr); x.clip();
-    x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = Math.max(1, cs * 0.02);
-    rr(x, wi, wi - cs * 0.02, ws, ws, wr); x.stroke();
-    x.restore();
+  function glass(x, beat, touched) {
+    x.fillStyle = beat ? '#12161c' : '#0c0f13'; x.fillRect(0, 0, cs, cs);
+    if (touched) { x.fillStyle = 'rgba(200,220,245,.07)'; x.fillRect(ln, ln, cs - ln, cs - ln); }
+    x.fillStyle = 'rgba(150,172,205,.17)'; x.fillRect(0, 0, cs, ln); x.fillRect(0, ln, ln, cs - ln);
+  }
+  function radial(x, r, stops) {
+    var gr = x.createRadialGradient(mid, mid, 0, mid, mid, r);
+    stops.forEach(function (t) { gr.addColorStop(t[0], t[1]); });
+    x.fillStyle = gr;
   }
 
-  function key(x, opt) {                                         // opt: {down, rgb, beat, dim}
-    var dy = opt.down ? th * 0.8 : 0, f = { l: face.l, t: face.t + dy, w: face.w, h: face.h };
-    // body and side wall
-    if (!opt.down) {
-      x.save();
-      if (opt.rgb) { x.shadowColor = 'rgba(' + opt.rgb.join(',') + ',.9)'; x.shadowBlur = cs * 0.12; }
-      else { x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = cs * 0.07; x.shadowOffsetY = th * 0.7; }
-      rr(x, pi, pi, ps, ps, pr);
-      x.fillStyle = opt.rgb ? 'rgb(' + mix(opt.rgb, 0.55) + ')' : '#15181d';
-      x.fill();
-      x.restore();
-      var sw = x.createLinearGradient(0, pi + ps * 0.5, 0, pi + ps);  // side wall shading
-      sw.addColorStop(0, 'rgba(0,0,0,0)'); sw.addColorStop(1, opt.rgb ? 'rgba(0,0,0,.25)' : 'rgba(0,0,0,.5)');
-      rr(x, pi, pi, ps, ps, pr); x.fillStyle = sw; x.fill();
-    }
-    // the top face
-    rr(x, f.l, f.t, f.w, f.h, pr);
-    var cx = f.l + f.w / 2, cy = f.t + f.h * 0.48;
-    if (opt.rgb) {
-      var c = opt.rgb, fg = x.createRadialGradient(cx, cy, 0, cx, cy, f.w * 0.72);
-      fg.addColorStop(0, '#ffffff');
-      fg.addColorStop(0.2, 'rgb(' + mix(c, 0.5, 0.5) + ')');
-      fg.addColorStop(0.55, 'rgb(' + mix(c, 1, 0.06) + ')');
-      fg.addColorStop(1, 'rgb(' + mix(c, 0.72) + ')');
-      x.fillStyle = fg; x.fill();
-    } else {
-      var og = x.createLinearGradient(0, f.t, 0, f.t + f.h);
-      og.addColorStop(0, opt.beat ? '#2f3540' : '#262b33'); og.addColorStop(1, opt.beat ? '#1b1f26' : '#16191e');   // the earlier pads' tones
-      x.fillStyle = og; x.fill();
-      var dif = x.createRadialGradient(cx, cy, 0, cx, cy, f.w * 0.55);  // the frosted diffuser, faintly milky in the middle
-      dif.addColorStop(0, 'rgba(200,215,235,.07)'); dif.addColorStop(1, 'rgba(200,215,235,0)');
-      x.fillStyle = dif; x.fill();
-    }
-    x.save(); rr(x, f.l, f.t, f.w, f.h, pr); x.clip();
-    x.globalAlpha = opt.rgb ? 0.5 : 1; x.drawImage(grain, 0, 0); x.globalAlpha = 1;
-    // satin highlight across the top third
-    var sh = x.createLinearGradient(0, f.t, 0, f.t + f.h * 0.45);
-    sh.addColorStop(0, opt.rgb ? 'rgba(255,255,255,.38)' : 'rgba(255,255,255,.16)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
-    rr(x, f.l + f.w * 0.08, f.t + f.h * 0.04, f.w * 0.84, f.h * 0.4, pr * 0.8); x.fillStyle = sh; x.fill();
-    // pressed keys sit in their own shadow
-    if (opt.down) { var ds = x.createLinearGradient(0, f.t, 0, f.t + f.h * 0.3); ds.addColorStop(0, 'rgba(0,0,0,.35)'); ds.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = ds; x.fillRect(0, 0, cs, cs); }
-    x.restore();
-    // chamfer: lit along the top, shaded along the bottom
-    var ch = x.createLinearGradient(0, f.t, 0, f.t + f.h);
-    ch.addColorStop(0, opt.rgb ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.22)');
-    ch.addColorStop(0.5, 'rgba(255,255,255,0)'); ch.addColorStop(1, 'rgba(0,0,0,.35)');
-    x.lineWidth = Math.max(1, cs * 0.028); rr(x, f.l + x.lineWidth / 2, f.t + x.lineWidth / 2, f.w - x.lineWidth, f.h - x.lineWidth, pr); x.strokeStyle = ch; x.stroke();
-  }
-
-  var spr = { cs: cs, off: [], offDown: [], on: [], onDown: [], dim: [], ghost: [], hot: [], glow: [] };
+  var spr = { cs: cs, off: [], offDown: [], on: [], onDown: [], dim: [], ghost: [], hot: [], glow: [], halo: [], rim: [] };
   for (var k = 0; k < 2; k++) {
-    spr.off.push(mk(function (x) { well(x, null); key(x, { beat: k }); }));
-    spr.offDown.push(mk(function (x) { well(x, null); key(x, { beat: k, down: true }); }));
+    spr.off.push(mk(function (x) { glass(x, k, false); }));
+    spr.offDown.push(mk(function (x) { glass(x, k, true); }));
   }
   LAYER_RGB.forEach(function (c) {
     var rgb = c.join(',');
-    spr.on.push(mk(function (x) { well(x, rgb); key(x, { rgb: c }); }));
-    spr.onDown.push(mk(function (x) { well(x, rgb); key(x, { rgb: c, down: true }); }));
-    // a muted layer's notes: the LED barely on behind the frosting
+    function lit(boost) { return function (x) {
+      glass(x, 0, false);
+      radial(x, w * 0.75, [[0, 'rgb(' + mix(c, 0.72 - boost, 0.28 + boost) + ')'], [0.6, 'rgb(' + rgb + ')'], [1, 'rgb(' + mix(c, 0.86) + ')']]);
+      x.fillRect(l, l, w, w);
+    }; }
+    spr.on.push(mk(lit(0)));
+    spr.onDown.push(mk(lit(0.25)));
+    // a muted layer's notes: only their outline
     spr.dim.push(mk(function (x) {
-      well(x, null); key(x, { beat: 0 });
-      var g1 = x.createRadialGradient(cs / 2, cs * 0.47, 0, cs / 2, cs * 0.47, ps * 0.42);
-      g1.addColorStop(0, 'rgba(' + rgb + ',.55)'); g1.addColorStop(1, 'rgba(' + rgb + ',0)');
-      x.fillStyle = g1; x.fillRect(0, 0, cs, cs);
+      glass(x, 0, false);
+      x.fillStyle = 'rgba(' + rgb + ',.13)'; x.fillRect(l, l, w, w);
+      x.lineWidth = ln; x.strokeStyle = 'rgba(' + rgb + ',.5)'; x.strokeRect(l + ln / 2, l + ln / 2, w - ln, w - ln);
     }));
-    // another layer's note, seen through an unlit key: a soft coloured glint
+    // another layer's note: a small square of its colour
     spr.ghost.push(mk(function (x) {
-      var g1 = x.createRadialGradient(cs / 2, cs * 0.47, 0, cs / 2, cs * 0.47, ps * 0.26);
-      g1.addColorStop(0, 'rgba(' + rgb + ',.9)'); g1.addColorStop(0.4, 'rgba(' + rgb + ',.45)'); g1.addColorStop(1, 'rgba(' + rgb + ',0)');
-      x.fillStyle = g1; x.fillRect(0, 0, cs, cs);
+      radial(x, w * 0.42, [[0, 'rgba(' + rgb + ',.4)'], [1, 'rgba(' + rgb + ',0)']]); x.fillRect(l, l, w, w);
+      var q = Math.max(2, Math.round(w * 0.24)), o = Math.round(mid - q / 2);
+      x.fillStyle = 'rgb(' + rgb + ')'; x.fillRect(o, o, q, q);
     }));
-    // the flash when a note sounds: added on top, so the core blows out to white
+    // the flash when a note sounds: added on top, so the middle blows out to white
     spr.hot.push(mk(function (x) {
-      rr(x, face.l, face.t, face.w, face.h, pr); x.save(); x.clip();
-      var g1 = x.createRadialGradient(cs / 2, cs * 0.47, 0, cs / 2, cs * 0.47, ps * 0.7);
-      g1.addColorStop(0, 'rgba(255,255,255,.95)'); g1.addColorStop(0.3, 'rgba(' + mix(c, 0.7, 0.3) + ',.7)'); g1.addColorStop(1, 'rgba(' + rgb + ',.15)');
-      x.fillStyle = g1; x.fillRect(0, 0, cs, cs); x.restore();
+      radial(x, w * 0.75, [[0, 'rgba(255,255,255,.9)'], [0.5, 'rgba(' + mix(c, 0.6, 0.4) + ',.6)'], [1, 'rgba(' + rgb + ',.25)']]);
+      x.fillRect(l, l, w, w);
+    }));
+    // the cell under the mouse
+    spr.rim.push(mk(function (x) {
+      x.fillStyle = 'rgba(' + rgb + ',.12)'; x.fillRect(l, l, w, w);
+      x.lineWidth = ln; x.strokeStyle = 'rgba(' + rgb + ',.9)'; x.strokeRect(l + ln / 2, l + ln / 2, w - ln, w - ln);
     }));
     var gs = cs * 3;
     var gc = document.createElement('canvas'); gc.width = gs; gc.height = gs;
@@ -1090,6 +1208,12 @@ function makeSprites(forceCs) {
     gg.addColorStop(0, 'rgba(' + rgb + ',.6)'); gg.addColorStop(0.3, 'rgba(' + rgb + ',.22)'); gg.addColorStop(1, 'rgba(' + rgb + ',0)');
     gx.fillStyle = gg; gx.fillRect(0, 0, gs, gs);
     spr.glow.push(gc);
+    // the glow round a lit cell: square like the cell, strongest at its edge
+    var hc = document.createElement('canvas'); hc.width = gs; hc.height = gs;
+    var hx = hc.getContext('2d');
+    hx.fillStyle = 'rgb(' + rgb + ')'; hx.shadowColor = 'rgb(' + rgb + ')'; hx.shadowBlur = cs * 0.75;
+    hx.fillRect(cs + l, cs + l, w, w);
+    spr.halo.push(hc);
   });
   G.spr = spr;
 }
@@ -1102,8 +1226,8 @@ function sizeGrid() {
   if (side === G.side && dpr === G.dpr) return;
   G.side = side; G.dpr = dpr;
   cv.width = side; cv.height = side;
-  G.pad = side * 0.035;
-  G.cell = (side - 2 * G.pad) / GRID;
+  G.cell = Math.floor(side * 0.93 / GRID);        // whole pixels, so the printed lines stay sharp
+  G.pad = Math.floor((side - G.cell * GRID) / 2);
   makeSprites();
 }
 
@@ -1113,50 +1237,83 @@ function rootRows() {
   return rows;
 }
 
-function drawGrid(now) {
-  if (!G.spr) return;
-  var s = G.side, cs = G.cell, spr = G.spr, d = spr.cs;
-  g.globalCompositeOperation = 'source-over';
-  var bg = g.createLinearGradient(0, 0, 0, s);
-  bg.addColorStop(0, '#0c0f13'); bg.addColorStop(1, '#07090c');
-  g.fillStyle = bg; g.fillRect(0, 0, s, s);
+// The board at rest: the glass, its printing and all 256 cells. It is kept in
+// a canvas of its own and drawn again only when something on it changes, so a
+// frame costs one copy plus whatever is sounding.
+var board = document.createElement('canvas'), boardKey = '', boardSpr = null, boardCells = new Uint8Array(LAYERS * GRID * GRID);
+function boardStale() {
+  var key = G.side + ' ' + curLayer + ' ' + S.mute.join('') + ' ' + S.P.scaleIdx, stale = false;
+  for (var pid in pointers) key += ' ' + pointers[pid].c + ',' + pointers[pid].r;
+  if (key !== boardKey || boardSpr !== G.spr) { boardKey = key; boardSpr = G.spr; stale = true; }
+  for (var i = 0; i < boardCells.length; i++) if (boardCells[i] !== S.cells[i]) { boardCells.set(S.cells); return true; }
+  return stale;
+}
+function drawBoard() {
+  var s = G.side, cs = G.cell, spr = G.spr, cur = curLayer, c, r, L;
+  if (board.width !== s) { board.width = s; board.height = s; }
+  var b = board.getContext('2d');
+  b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
+  var bg = b.createLinearGradient(0, 0, 0, s);
+  bg.addColorStop(0, '#0a0c10'); bg.addColorStop(1, '#08090c');
+  b.fillStyle = bg; b.fillRect(0, 0, s, s);
 
-  // silkscreen: a tick over every beat, a dot beside every root row
-  g.fillStyle = 'rgba(123,134,154,.55)';
-  for (var c = 0; c < GRID; c += 4) g.fillRect(cellX(c) + cs * 0.1, G.pad * 0.38, cs * 0.8, Math.max(1, G.pad * 0.12));
-  g.fillStyle = 'rgba(87,224,200,.8)';
-  rootRows().forEach(function (r) { g.beginPath(); g.arc(G.pad * 0.5, cellY(r) + cs / 2, Math.max(1.2, G.pad * 0.13), 0, Math.PI * 2); g.fill(); });
+  // printed on the glass: a tick over every step, brighter on the beat, and a dot beside every root row
+  for (c = 0; c < GRID; c++) { b.fillStyle = c % 4 ? 'rgba(123,134,154,.22)' : 'rgba(150,162,184,.75)'; tick(b, c); }
+  b.fillStyle = 'rgba(87,224,200,.8)';
+  rootRows().forEach(function (r) { b.beginPath(); b.arc(G.pad * 0.5, cellY(r) + cs / 2, Math.max(1.2, G.pad * 0.13), 0, Math.PI * 2); b.fill(); });
 
-  var ph = displayStep;
-
-  var cur = curLayer, glowList = [], held = {};
+  var held = {}, lit = [];
   for (var pid in pointers) held[pointers[pid].c * GRID + pointers[pid].r] = 1;
   for (c = 0; c < GRID; c++) {
-    var x = cellX(c), beat = (c % 4 === 0) ? 1 : 0;
-    for (var r = 0; r < GRID; r++) {
-      var y = cellY(r), down = held[c * GRID + r];
-      var on = S.cells[ci(cur, c, r)];
-      if (on && S.mute[cur]) g.drawImage(spr.dim[cur], x, y, cs, cs);
-      else if (on) g.drawImage(down ? spr.onDown[cur] : spr.on[cur], x, y, cs, cs);
-      else {
-        g.drawImage(down ? spr.offDown[beat] : spr.off[beat], x, y, cs, cs);
-        for (var L = 0; L < LAYERS; L++) if (L !== cur && S.cells[ci(L, c, r)] && !S.mute[L]) { g.globalAlpha = 0.55; g.drawImage(spr.ghost[L], x, y, cs, cs); g.globalAlpha = 1; break; }
-      }
-      for (L = 0; L < LAYERS; L++) {
-        var f = flash[ci(L, c, r)];
-        if (f > 0.02) glowList.push(L, c, r, f);
-      }
+    var beat = (c % 4 === 0) ? 1 : 0;
+    for (r = 0; r < GRID; r++) {
+      var x = cellX(c), y = cellY(r), down = held[c * GRID + r], on = S.cells[ci(cur, c, r)];
+      if (on && S.mute[cur]) { b.drawImage(spr.dim[cur], x, y, cs, cs); continue; }
+      if (on) { lit.push(x, y, down ? 1 : 0); continue; }
+      b.drawImage(down ? spr.offDown[beat] : spr.off[beat], x, y, cs, cs);
+      for (L = 0; L < LAYERS; L++) if (L !== cur && S.cells[ci(L, c, r)] && !S.mute[L]) { b.globalAlpha = 0.6; b.drawImage(spr.ghost[L], x, y, cs, cs); b.globalAlpha = 1; break; }
     }
   }
-  // the playhead lights the column from behind
-  if (ph >= 0 && S.P.playing) {
-    g.globalCompositeOperation = 'lighter';
-    var col = g.createLinearGradient(cellX(ph), 0, cellX(ph) + cs, 0);
-    col.addColorStop(0, 'rgba(170,210,255,0)'); col.addColorStop(0.5, 'rgba(170,210,255,.07)'); col.addColorStop(1, 'rgba(170,210,255,0)');
-    g.fillStyle = col; g.fillRect(cellX(ph), G.pad * 0.7, cs, s - G.pad * 1.4);
+  // a heavier line on every beat, and the two edges the cells don't draw
+  var ln = Math.max(1, Math.round(cs * 0.022)), end = cs * GRID;
+  b.fillStyle = 'rgba(165,188,222,.24)';
+  for (c = 0; c <= GRID; c += 4) b.fillRect(G.pad + c * cs, G.pad, ln, end);
+  b.fillStyle = 'rgba(150,172,205,.17)'; b.fillRect(G.pad, G.pad + end, end + ln, ln);
+  // lit cells glow: a halo close to the edge, and fainter light further out.
+  // 'screen' keeps a crowded pattern from washing out.
+  b.globalCompositeOperation = 'screen';
+  for (var i = 0; i < lit.length; i += 3) {
+    b.globalAlpha = 0.6; b.drawImage(spr.halo[cur], lit[i] - cs, lit[i + 1] - cs, cs * 3, cs * 3);
+    b.globalAlpha = 0.3; b.drawImage(spr.glow[cur], lit[i] - cs, lit[i + 1] - cs, cs * 3, cs * 3);
   }
+  b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1;
+  for (i = 0; i < lit.length; i += 3) b.drawImage(lit[i + 2] ? spr.onDown[cur] : spr.on[cur], lit[i], lit[i + 1], cs, cs);
+}
+function tick(x, c) { x.fillRect(cellX(c) + G.cell * 0.14, G.pad * 0.38, G.cell * 0.72, Math.max(1, G.pad * 0.13)); }
+
+function drawPlayhead(c, k) {                    // the column lights up from behind
+  g.globalAlpha = k; g.fillStyle = 'rgba(165,200,245,.11)'; g.fillRect(cellX(c), G.pad, G.cell, G.cell * GRID);
+  g.fillStyle = '#9ff5e4'; g.shadowColor = '#57e0c8'; g.shadowBlur = G.pad * 0.5; tick(g, c); g.shadowBlur = 0;
+  g.globalAlpha = 1;
+}
+
+function drawGrid(now) {
+  if (!G.spr) return;
+  var cs = G.cell, spr = G.spr, cur = curLayer, glowList = [], L, c, r;
+  if (boardStale()) drawBoard();
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.drawImage(board, 0, 0);
+  for (var q = 0; q < flash.length; q++) if (flash[q] > 0.02) glowList.push(q >> 8, (q >> 4) & 15, q & 15, flash[q]);
 
   g.globalCompositeOperation = 'lighter';
+  if (displayStep >= 0 && S.P.playing) {
+    // the column just left fades over the step, like a phosphor
+    var fade = 1 - (now - stepAt) / (1000 * stepLen);
+    if (fade > 0 && !CALM.matches) drawPlayhead((displayStep + GRID - 1) % GRID, fade * 0.45);
+    drawPlayhead(displayStep, 1);
+  }
+  if (hover && !S.cells[ci(cur, hover[0], hover[1])]) g.drawImage(spr.rim[cur], cellX(hover[0]), cellY(hover[1]), cs, cs);
+
   for (var i = 0; i < glowList.length; i += 4) {
     var gl = glowList[i], gc = glowList[i + 1], gr = glowList[i + 2], gf = glowList[i + 3];
     var gx = cellX(gc) + cs / 2, gy = cellY(gr) + cs / 2, gsz = cs * 3 * (0.75 + 0.25 * gf);
@@ -1165,7 +1322,12 @@ function drawGrid(now) {
     if (gl === cur) { g.globalAlpha = Math.min(1, gf) * 0.7; g.drawImage(spr.hot[gl], cellX(gc), cellY(gr), cs, cs); }
     else { g.globalAlpha = Math.min(1, gf) * 0.8; g.drawImage(spr.ghost[gl], cellX(gc) - cs * 0.25, cellY(gr) - cs * 0.25, cs * 1.5, cs * 1.5); }
   }
-  g.lineWidth = Math.max(1, cs * 0.06);
+  // the glass glows where a finger rests on it, exactly under the finger
+  for (var id in touches) {
+    var tc = touches[id], ts = cs * 5;
+    g.globalAlpha = tc.life * 0.75; g.drawImage(spr.glow[tc.L], tc.x - ts / 2, tc.y - ts / 2, ts, ts);
+  }
+  g.lineWidth = Math.max(1, cs * 0.04);
   for (i = 0; i < ripples.length; i++) {
     var rp = ripples[i];
     g.globalAlpha = rp.life * 0.7;
@@ -1177,12 +1339,22 @@ function drawGrid(now) {
 }
 
 function spawnRipple(L, c, r) {
+  if (CALM.matches) return;
   if (ripples.length > 120) ripples.shift();
   ripples.push({ L: L, x: cellX(c) + G.cell / 2, y: cellY(r) + G.cell / 2, rad: G.cell * 0.3, life: 1 });
 }
 
 // ================================================================== painting
-var pointers = {};
+var touches = {};                     // where each finger is, and the glow it leaves for a moment
+function track(ev) {
+  var r = cv.getBoundingClientRect(), k = G.side / r.width;
+  touches[ev.pointerId] = { x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * k, L: curLayer, life: 1 };
+}
+var pointers = {}, hover = null;      // hover: the cell under the mouse, or being painted
+function setHover(hit) {
+  if (hit === hover || (hit && hover && hit[0] === hover[0] && hit[1] === hover[1])) return;
+  hover = hit; updateNote();
+}
 function cellAt(ev) {
   var rect = cv.getBoundingClientRect();
   var x = (ev.clientX - rect.left) * (G.side / rect.width), y = (ev.clientY - rect.top) * (G.side / rect.height);
@@ -1205,12 +1377,14 @@ cv.addEventListener('pointerdown', function (ev) {
   try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
   var v = S.cells[ci(curLayer, hit[0], hit[1])] ? 0 : 1;
   pointers[ev.pointerId] = { v: v, c: hit[0], r: hit[1] };
+  setHover(hit); track(ev);
   if (paint(hit[0], hit[1], v)) changed();
 });
 cv.addEventListener('pointermove', function (ev) {
-  var p = pointers[ev.pointerId];
+  var p = pointers[ev.pointerId], hit = cellAt(ev);
+  if (p || ev.pointerType === 'mouse') setHover(hit);
   if (!p) return;
-  var hit = cellAt(ev);
+  track(ev);
   if (!hit || (hit[0] === p.c && hit[1] === p.r)) return;
   // walk the cells between the last sample and this one, so a fast drag leaves no gaps
   var dc = hit[0] - p.c, dr = hit[1] - p.r, n = Math.max(Math.abs(dc), Math.abs(dr)), any = false;
@@ -1218,7 +1392,8 @@ cv.addEventListener('pointermove', function (ev) {
   p.c = hit[0]; p.r = hit[1];
   if (any) changed();
 });
-function endPointer(ev) { delete pointers[ev.pointerId]; }
+function endPointer(ev) { delete pointers[ev.pointerId]; if (ev.pointerType !== 'mouse') setHover(null); }
+cv.addEventListener('pointerleave', function () { setHover(null); });
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', endPointer);
 cv.addEventListener('lostpointercapture', endPointer);
@@ -1233,7 +1408,11 @@ var WAVE_ICONS = [
   'M2 12 L13 2 L13 12 L24 2 L24 12 L28 8',
   'M2 12 L2 2 L10 2 L10 12 L18 12 L18 2 L26 2 L26 12',
   'M11 11 C11 4 12 2 15 2 C18 2 19 4 19 11 L21 12 L9 12 Z M14 13 L16 13',
-  'M2 7 C4 1 6 1 7 7 S10 12 11 7 S14 4 15 7 S18 9 19 7 S22 6 23 7 L28 7'
+  'M2 7 C4 1 6 1 7 7 S10 12 11 7 S14 4 15 7 S18 9 19 7 S22 6 23 7 L28 7',
+  'M5 2 H25 V12 H5 Z M11.7 12 V8.4 M18.3 12 V8.4 M10 2 V8.4 H13.4 V2 M16.6 2 V8.4 H20 V2',
+  'M4 1.5 H7.4 V12.5 H4 Z M10.2 2.7 H13.6 V11.3 H10.2 Z M16.4 3.9 H19.8 V10.1 H16.4 Z M22.6 5 H26 V9 H22.6 Z',
+  'M5 12.5 V7 M9 12.5 V4.5 M13 12.5 V2 M17 12.5 V2 M21 12.5 V4.5 M25 12.5 V7 M3 12.5 H27',
+  'M3 7 C3 3.4 5.4 2 8 2.4 C10.2 2.8 10 4.8 11.6 4.8 C13 4.8 13 2.8 15 2.8 C17.6 2.8 19 4.8 19 7 C19 9.2 17.6 11.2 15 11.2 C13 11.2 13 9.2 11.6 9.2 C10 9.2 10.2 11.2 8 11.6 C5.4 12 3 10.6 3 7 Z M14 7 H28 M26 5.2 V8.8'
 ];
 
 function buildLayers() {
@@ -1241,7 +1420,7 @@ function buildLayers() {
   for (var L = 0; L < LAYERS; L++) {
     var b = document.createElement('button');
     b.className = 'key lkey'; b.dataset.l = L; b.style.setProperty('--lc', LAYER_COL[L]);
-    b.innerHTML = '<span class="leds"><span class="led m"></span><span class="led s" style="--lc:' + LAYER_COL[L] + '"></span></span><span class="num">' + (L + 1) + '</span><span class="sub"></span>';
+    b.innerHTML = '<span class="leds"><span class="led m"></span><span class="led s" style="--lc:' + LAYER_COL[L] + '"></span></span><span class="num">' + (L + 1) + '</span><span class="sub"></span><span class="bar"><i></i></span>';
     b.title = 'Layer ' + (L + 1) + ' (' + (L + 1) + '). Tap the selected layer again to mute it.';
     b.addEventListener('click', (function (L) { return function () {
       if (L === curLayer) { toggleMute(); return; }
@@ -1259,7 +1438,7 @@ function buildWaves() {
   var box = $('waves'); box.innerHTML = '';
   WAVE_NAMES.forEach(function (n, w) {
     var b = document.createElement('button');
-    b.className = 'key wkey'; b.dataset.w = w;
+    b.className = 'key wkey'; b.dataset.w = w; b.title = n + ': ' + WAVE_HINTS[w];
     b.innerHTML = '<span class="led"></span><svg viewBox="0 0 30 14" aria-hidden="true"><path d="' + WAVE_ICONS[w] + '"/></svg>' + n;
     b.addEventListener('click', function () { S.wave[curLayer] = w; changed(); syncUI(); audition(curLayer, 7); });
     box.appendChild(b);
@@ -1319,10 +1498,11 @@ function fader(id, get, set) {
     if (v !== Math.round(get())) { set(v); changed(); show(); updateReadout(); }
   }
   var drag = null;
-  el.addEventListener('pointerdown', function (e) { ensureAudio(); drag = e.pointerId; try { el.setPointerCapture(e.pointerId); } catch (x) {} fromX(e.clientX); e.preventDefault(); });
+  el.addEventListener('pointerdown', function (e) { ensureAudio(); drag = e.pointerId; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (x) {} fromX(e.clientX); e.preventDefault(); });
   el.addEventListener('pointermove', function (e) { if (drag === e.pointerId) fromX(e.clientX); });
-  el.addEventListener('pointerup', function () { drag = null; });
-  el.addEventListener('pointercancel', function () { drag = null; });
+  function drop() { drag = null; el.classList.remove('drag'); }
+  el.addEventListener('pointerup', drop);
+  el.addEventListener('pointercancel', drop);
   el.addEventListener('keydown', function (e) {
     var d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
     if (e.key === 'Home') d = min - get(); if (e.key === 'End') d = max - get();
@@ -1378,20 +1558,33 @@ function scaleNoteNames() {
   return steps.map(function (s) { return KEY_NAMES[(S.P.keyRoot + s) % 12]; }).join(' · ');
 }
 function updateReadout() {
-  $('rdMain').innerHTML = '<b>' + KEY_NAMES[S.P.keyRoot] + '</b> ' + SCALE_NAMES[S.P.scaleIdx].toUpperCase() +
-    ' <span class="ann' + (S.P.playing ? ' on' : '') + '">▶</span> <span>L' + (curLayer + 1) + ' ' + WAVE_NAMES[S.wave[curLayer]].toUpperCase() + '</span>' +
-    (S.mute[curLayer] ? ' <span style="color:var(--mute)">MUTE</span>' : '');
+  $('rdMain').innerHTML = '<b>' + KEY_NAMES[S.P.keyRoot] + '</b> ' + SCALE_NAMES[S.P.scaleIdx].toUpperCase();
+  $('rdVoice').innerHTML = 'L' + (curLayer + 1) + ' <b>' + WAVE_NAMES[S.wave[curLayer]].toUpperCase() + '</b>' +
+    (S.mute[curLayer] ? ' <span class="muted">MUTE</span>' : '');
   $('rdBpm').textContent = Math.round(S.P.bpm);
-  $('rdStep').textContent = 'STEP ' + (displayStep >= 0 && S.P.playing ? String(displayStep + 1).padStart(2, '0') : '--') + '/16';
-  var m = $('rdMsg'), now = performance.now(), msg = '', bad = false;
+  $('rdStep').innerHTML = '<span class="ann' + (S.P.playing ? ' on' : '') + '">▶</span><i>STEP </i>' +
+    (displayStep >= 0 && S.P.playing ? String(displayStep + 1).padStart(2, '0') : '--') + '/16';
+  var m = $('rdMsg'), now = performance.now(), msg = '', bad = false, hint = false;
   if (now < toastT) { msg = toastMsg; bad = toastBad; }
-  else if (!A.ctx) msg = 'PRESS PLAY';
+  else if (!A.ctx) { msg = 'PRESS PLAY'; hint = true; }
   else if (A.ctx.state !== 'running') msg = 'TAP TO WAKE AUDIO';
-  m.textContent = msg; m.className = 'rd-msg' + (bad ? ' bad' : '');
+  if (m.textContent !== msg) m.textContent = msg;       // a live region: only speak when it changes
+  m.className = 'rd-msg' + (bad ? ' bad' : '');
+  // a message takes the whole line; the standing hint leaves the voice in view
+  $('rdSub').className = 'rd-sub' + (msg ? hint ? ' hint' : ' msg' : '');
   syncExport();
 }
 
+// the note under the mouse, or under the finger while painting
+function updateNote() {
+  if (!hover) { $('rdNote').textContent = ''; return; }
+  var steps = T.SCALE_STEPS[S.P.scaleIdx], n = steps.length, r = hover[1];
+  $('rdNote').textContent = noteName(T.BASE_MIDI + S.P.keyRoot + S.oct[curLayer] * 12 + steps[r % n] + 12 * Math.floor(r / n));
+}
+
 function syncTabs() {
+  var order = ['voice', 'scale', 'mix', 'file'];
+  $('tabs').style.setProperty('--tab', Math.max(0, order.indexOf(curTab)));
   document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === curTab ? 'true' : 'false'); });
   document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('on', p.dataset.tab === curTab); });
 }
@@ -1402,12 +1595,13 @@ function syncUI() {
     b.classList.toggle('latched', L === curLayer);
     b.querySelector('.led.s').classList.toggle('on', L === curLayer);
     b.querySelector('.led.m').classList.toggle('on', !!S.mute[L]);
+    b.classList.toggle('is-muted', !!S.mute[L]);
     b.querySelector('.sub').textContent = WAVE_NAMES[S.wave[L]].toUpperCase() + (S.oct[L] ? ' ' + (S.oct[L] > 0 ? '+' : '') + S.oct[L] : '');
     b.setAttribute('aria-pressed', L === curLayer ? 'true' : 'false');
   });
   $('btMute').classList.toggle('lit', !!S.mute[curLayer]);
   $('btMute').setAttribute('aria-pressed', S.mute[curLayer] ? 'true' : 'false');
-  device.style.setProperty('--lc', LAYER_COL[curLayer]);
+  document.documentElement.style.setProperty('--accent', LAYER_COL[curLayer]);
   document.querySelectorAll('.wkey').forEach(function (b) {
     var on = +b.dataset.w === S.wave[curLayer];
     b.classList.toggle('latched', on); b.classList.toggle('lit', on);
@@ -1422,9 +1616,10 @@ function syncUI() {
   $('btPlay').classList.toggle('lit', S.P.playing);
   $('btPlay').setAttribute('aria-pressed', S.P.playing ? 'true' : 'false');
   $('playLabel').textContent = S.P.playing ? 'STOP' : 'PLAY';
+  $('playIcon').setAttribute('d', S.P.playing ? 'M4 4 H12 V12 H4 Z' : 'M5 3 L13 8 L5 13 Z');
   for (var k in faders) faders[k]();
   syncSlots();
-  updateReadout();
+  updateReadout(); updateNote();
 }
 function noteName(m) { return KEY_NAMES[m % 12] + (Math.floor(m / 12) - 1); }
 
@@ -1710,8 +1905,8 @@ function exportName() {
 function exportSeconds() { return EX.loops * loopFrames(1); }
 function syncExport() {
   $('loopsVal').textContent = EX.loops + '×';
-  $('btRingOut').classList.toggle('latched', !EX.seamless); $('btRingOut').classList.toggle('lit', !EX.seamless);
-  $('btSeamless').classList.toggle('latched', EX.seamless); $('btSeamless').classList.toggle('lit', EX.seamless);
+  $('btRingOut').classList.toggle('lit', !EX.seamless);
+  $('btSeamless').classList.toggle('lit', EX.seamless);
   $('btRingOut').setAttribute('aria-pressed', !EX.seamless ? 'true' : 'false');
   $('btSeamless').setAttribute('aria-pressed', EX.seamless ? 'true' : 'false');
   $('btWav').classList.toggle('lit', EX.busy); $('btWav').disabled = EX.busy;
@@ -1819,10 +2014,21 @@ function layout() {
     m = Math.min(H - 20 - padV, (Math.min(W, 1240) - 2 * gut - 2 * devPad - gap) * 0.6);
   } else {
     var top = 64;
-    m = Math.min(H - 24 - padV - top - gap, Math.min(W, 1500) - 2 * gut - 2 * devPad - gap - 480, 920);
+    m = Math.min(H - 24 - padV - top - gap, Math.min(W, 1600) - 2 * gut - 2 * devPad - gap - 480, 920);
   }
   device.style.setProperty('--m', Math.max(220, Math.floor(m)) + 'px');
+  var panels = document.querySelector('.panels');
+  panels.style.minHeight = '';
   if (mode === 'port') {
+    // The pages differ in height, and the case is centred, so changing page
+    // used to move the grid. Every page gets the room of the tallest that fits.
+    var tall = {};
+    document.querySelectorAll('.panel').forEach(function (p) {
+      var was = p.classList.contains('on'); p.classList.add('on');
+      tall[p.dataset.tab] = p.offsetHeight; p.classList.toggle('on', was);
+    });
+    var room = Math.max(tall.voice, tall.scale, tall.mix);
+    panels.style.minHeight = room + 'px';
     // give back the few pixels that would push the deck past the screen,
     // but never shrink the matrix below 85% of the column
     var floor = Math.floor(document.querySelector('.bezel').getBoundingClientRect().width * 0.85);
@@ -1833,6 +2039,8 @@ function layout() {
       if (real <= floor) break;
       device.style.setProperty('--m', Math.max(floor, Math.floor(real - over)) + 'px');
     }
+    var spare = H - device.offsetHeight - 16;
+    if (tall.file > room && spare > 0) panels.style.minHeight = Math.min(tall.file, room + spare) + 'px';
   }
   requestAnimationFrame(sizeGrid);
 }
@@ -1842,28 +2050,39 @@ window.addEventListener('load', layout);
 if (window.ResizeObserver) new ResizeObserver(function () { sizeGrid(); }).observe(cv);
 
 // ================================================================== frame loop
-var sc = $('scope'), sg = sc.getContext('2d'), scopeBuf = null, lastT = performance.now();
+var sc = $('scope'), sg = sc.getContext('2d'), scopeBuf = null, scopePk = 0, lastT = performance.now();
+var playLed = $('btPlay').querySelector('.led'), bars = [];
 function drawScope() {
   var r = sc.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (!r.width) return;                              // a message has the line
   var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
   if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
-  sg.clearRect(0, 0, w, h);
-  sg.strokeStyle = 'rgba(87,224,200,.25)'; sg.lineWidth = 1;
+  // the last trace fades like a phosphor instead of vanishing
+  sg.globalCompositeOperation = 'destination-out'; sg.fillStyle = 'rgba(0,0,0,.42)'; sg.fillRect(0, 0, w, h);
+  sg.globalCompositeOperation = 'source-over';
+  sg.strokeStyle = 'rgba(87,224,200,.12)'; sg.lineWidth = 1;
   sg.beginPath(); sg.moveTo(0, h / 2); sg.lineTo(w, h / 2); sg.stroke();
   if (!A.analyser) return;
   if (!scopeBuf) scopeBuf = new Float32Array(A.analyser.fftSize);
   A.analyser.getFloatTimeDomainData(scopeBuf);
-  var n = scopeBuf.length, st = 0;
+  var n = scopeBuf.length, st = 0, pk = 0;
+  for (var j = 0; j < n; j++) pk = Math.max(pk, Math.abs(scopeBuf[j]));
+  scopePk = Math.max(pk, scopePk * 0.97, 0.001);
+  var gain = Math.min(7, 0.44 / scopePk);            // quiet patterns still draw a shape
   for (var i = 1; i < n / 2; i++) if (scopeBuf[i - 1] < 0 && scopeBuf[i] >= 0) { st = i; break; }   // trigger on a rising zero
   sg.strokeStyle = '#57e0c8'; sg.lineWidth = Math.max(1, dpr); sg.shadowColor = '#57e0c8'; sg.shadowBlur = 4 * dpr;
   sg.beginPath();
   var span = n / 2;
   for (i = 0; i < span; i++) {
-    var x = i / (span - 1) * w, y = h / 2 - scopeBuf[st + i] * h * 0.9;
+    var x = i / (span - 1) * w, y = h / 2 - scopeBuf[st + i] * h * gain;
     if (i) sg.lineTo(x, y); else sg.moveTo(x, y);
   }
   sg.stroke(); sg.shadowBlur = 0;
 }
+
+function pulse(el, op, ms) { if (el.animate) el.animate([{ opacity: op[0] }, { opacity: op[1] }], { duration: ms, easing: 'ease-out' }); }
+// A light stays on about as long as its note: NOTE LENGTH sets both.
+function glowRate() { return Math.max(1.8, Math.min(14, 2.8 / (0.05 + S.P.noteLen * S.P.noteLen * 2.2))); }
 
 function frame(now) {
   var dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
@@ -1874,23 +2093,26 @@ function frame(now) {
       var ev = A.queue.shift();
       if (!S.P.playing) continue;
       displayStep = ev.step; stepAt = now; stepLen = ev.len; fired = true;
+      if (ev.step % 4 === 0) pulse(playLed, [1, 0.35], ev.len * 3000);
       for (var L = 0; L < LAYERS; L++) {
         if (S.mute[L]) continue;
-        for (var r = 0; r < GRID; r++) if (S.cells[ci(L, ev.step, r)]) {
-          flash[ci(L, ev.step, r)] = 1;
+        for (var r = 0, any = false; r < GRID; r++) if (S.cells[ci(L, ev.step, r)]) {
+          flash[ci(L, ev.step, r)] = 1; any = true;
           if (L === curLayer || Math.random() < 0.5) spawnRipple(L, ev.step, r);
         }
+        if (any) pulse(bars[L], [1, 0], 2300 / glowRate());
       }
     }
     if (fired) updateReadout();
   }
-  var k = Math.exp(-dt * 7);
+  var k = Math.exp(-dt * glowRate());
   for (var i = 0; i < flash.length; i++) if (flash[i] > 0) flash[i] = flash[i] * k < 0.01 ? 0 : flash[i] * k;
   for (i = ripples.length - 1; i >= 0; i--) {
     var rp = ripples[i];
     rp.life -= dt * 1.6; rp.rad += G.cell * dt * 3.2;
     if (rp.life <= 0) ripples.splice(i, 1);
   }
+  for (var id in touches) if (!pointers[id] && (touches[id].life -= dt * 4) <= 0) delete touches[id];
   drawGrid(now);
   drawScope();
   if (toastT && now > toastT) { toastT = 0; updateReadout(); }
@@ -1907,6 +2129,7 @@ function seedDemo() {
   put(3, [[0, 10], [6, 12], [10, 11], [14, 13]]);
 }
 buildLayers(); buildWaves(); buildPiano(); buildSlots();
+bars = [].slice.call(document.querySelectorAll('.lkey .bar i'));
 fader('fLen', function () { return S.P.noteLen * 100; }, function (v) { S.P.noteLen = v / 100; });
 fader('fBpm', function () { return S.P.bpm; }, function (v) { S.P.bpm = v; });
 fader('fSwing', function () { return S.P.swing * 100; }, function (v) { S.P.swing = v / 100; });

@@ -5,7 +5,8 @@ out = pathlib.Path(__file__).resolve().parent.parent / 'shots'
 out.mkdir(exist_ok=True)
 VIEWS = [('desk-1440x900', 1440, 900, 1, False), ('laptop-1280x720', 1280, 720, 1, False),
          ('phone-390x844', 390, 844, 3, True), ('phone-land-844x390', 844, 390, 3, True),
-         ('tablet-820x1180', 820, 1180, 2, True), ('small-360x640', 360, 640, 2, True)]
+         ('tablet-820x1180', 820, 1180, 2, True), ('small-360x640', 360, 640, 2, True),
+         ('phone-scale', 390, 844, 2, True), ('phone-file', 390, 844, 2, True)]     # the page named after the dash
 only = sys.argv[1:] 
 import base64
 FD = pathlib.Path(__file__).resolve().parent.parent / 'fonts'
@@ -29,6 +30,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
         pg.goto(url); pg.wait_for_timeout(400)
         pg.click('#btPlay'); pg.wait_for_timeout(1600)
+        if name in ('phone-scale', 'phone-file'): pg.click('.tab[data-tab="%s"]' % name[6:]); pg.wait_for_timeout(400)
         info = pg.evaluate("""() => { const t = window.__tenori, d = document.documentElement, dev = document.getElementById('device');
           const r = dev.getBoundingClientRect(), g = document.getElementById('grid').getBoundingClientRect();
           return { mode: t.A.mode, ctx: t.A.ctx && t.A.ctx.state, layout: dev.dataset.layout, sr: t.A.ctx && t.A.ctx.sampleRate,

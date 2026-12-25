@@ -1,10 +1,10 @@
 # Tenori-Loop
 
 Tenori-Loop is a light-up step sequencer that runs in your browser. You paint
-notes on a 16 × 16 grid of pads, and it plays them back in a loop. Each lit pad
+notes on a 16 × 16 grid of cells, and it plays them back in a loop. Each lit cell
 flashes as its note sounds.
 
-It has four layers, six instrument voices, twelve scales in any key, swing and
+It has four layers, ten instrument voices, twelve scales in any key, swing and
 a stereo echo. It works on phones, tablets and computers, and there is nothing
 to install. When a loop sounds good, you can save it as an audio file.
 
@@ -22,7 +22,7 @@ and Yamaha.
    install it as an app (see below).
 2. **Press PLAY.** Browsers allow sound only after you tap or click, so the
    first press also switches the sound on.
-3. **Change the pattern while it plays.** Tap pads to add or remove notes.
+3. **Change the pattern while it plays.** Tap cells to add or remove notes.
 4. **Press STOP** to stop. Notes that are already sounding fade out naturally.
 
 The first time you open Tenori-Loop, a short demo pattern is loaded. After that,
@@ -34,7 +34,8 @@ it opens with the pattern you were working on last.
 
 - **Columns are steps in time.** The 16 columns make one bar of 16th notes.
   While the pattern plays, a soft light moves across the columns. The short
-  marks above the grid show the beats (every fourth step).
+  marks above the grid show the steps, and the brighter ones show the beats
+  (every fourth step).
 - **Rows are notes.** The bottom row is the lowest note and the top row is the
   highest. All rows are notes of the scale you chose, so every note fits. The
   teal dots on the left mark the key note, for example every A in A minor.
@@ -45,16 +46,16 @@ it opens with the pattern you were working on last.
 
 | To | Do this |
 | --- | --- |
-| Add a note | Tap or click an unlit pad |
-| Remove a note | Tap or click a lit pad |
-| Draw a line of notes | Drag across unlit pads |
-| Erase a line of notes | Start the drag on a lit pad |
+| Add a note | Tap or click an unlit cell |
+| Remove a note | Tap or click a lit cell |
+| Draw a line of notes | Drag across unlit cells |
+| Erase a line of notes | Start the drag on a lit cell |
 
 On a touch screen you can draw with several fingers at once. When you light a
-pad, you hear its note (once the sound is on).
+cell, you hear its note (once the sound is on).
 
 You always draw on the **current layer** (see below). Notes on the other layers
-show as a small coloured glow inside the unlit pads, so you can see how the
+show as small coloured squares, so you can see how the
 layers fit together.
 
 ---
@@ -72,11 +73,14 @@ other two for chords or effects.
 | 3 | pink | Triangle, one octave up |
 | 4 | green | Bell |
 
-The four layer keys under the grid show each layer's voice and octave.
+The four layer keys under the grid show each layer's voice and octave. The
+coloured line on each key is the layer's colour, and it flares when that layer
+plays a note. The frame around the grid has the colour of the layer you are
+editing.
 
 - **Tap a layer key** to draw on that layer.
 - **Tap the selected layer key again**, or press **MUTE**, to mute that layer.
-  Its notes stay on the grid, dimly lit, but they do not play. Do the same
+  Its notes stay on the grid as outlines, but they do not play. Do the same
   again to unmute it.
 
 ---
@@ -89,7 +93,7 @@ all four pages show at the same time.
 
 ### VOICE: the sound of the current layer
 
-Choose one of six voices. When you press a voice key, you hear a sample note.
+Choose one of ten voices. When you press a voice key, you hear a sample note.
 
 | Voice | Sound |
 | --- | --- |
@@ -99,6 +103,10 @@ Choose one of six voices. When you press a voice key, you hear a sample note.
 | **Square** | Hollow and reedy, the classic chiptune sound. |
 | **Bell** | A struck metal bar, like a glockenspiel or a celesta. It rings on after the note. |
 | **Pluck** | A plucked string, like a harp or a nylon guitar. Notes on the beat are picked a little brighter. |
+| **Keys** | An electric piano. Bright when it is struck, then it softens as it fades. |
+| **Wood** | A marimba bar. Round, dry and short. |
+| **Organ** | A drawbar organ with a slow rotating speaker. It holds each note at full level, then lets go. |
+| **Strings** | A bowed section. It swells in, holds and fades, and it sounds wide in headphones. Good for chords with a high NOTE LENGTH. |
 
 - **OCTAVE − / +** moves the current layer down or up, by up to two octaves.
 - **CLEAR** removes all the notes on the current layer.
@@ -137,7 +145,7 @@ Choose one of six voices. When you press a voice key, you hear a sample note.
 a good place to start. They also give the grid the widest range, more than
 three octaves from the bottom row to the top.
 
-When you change the key or the scale, the pads stay where they are and the
+When you change the key or the scale, the cells stay where they are and the
 notes follow. This is a quick way to hear the same pattern in a new mood.
 
 ### MIX: tempo, groove and effects
@@ -149,7 +157,7 @@ notes follow. This is a quick way to hear the same pattern in a new mood.
 | **ECHO** | A stereo echo that bounces left and right. It is timed to three steps and follows the tempo. Higher settings give louder and longer repeats. | 0–100% |
 | **MASTER** | Overall volume | 0–100% |
 
-To set a fader, drag its cap, or tap anywhere along its slot to jump there.
+To set a fader, drag its cap, or tap anywhere along it to jump there.
 With a keyboard, select the fader with Tab. Then use the arrow keys to move it
 by 1, Page Up and Page Down to move it by 10, and Home and End to go to either
 end.
@@ -219,8 +227,10 @@ The panel at the top shows:
 
 - the key and the scale, a ▶ sign while the pattern plays, and the current
   layer and its voice (with **MUTE** if the layer is muted);
+- the name of the note under your mouse, or under your finger while you draw
+  (for example **C4**);
 - the tempo, in large digits;
-- the step that is playing (**STEP 05/16**);
+- the step that is playing (**STEP 05/16**, or only **05/16** on a small phone);
 - a small oscilloscope that shows the sound;
 - short messages, for example "Stored in slot 3", or why something did not
   work.
@@ -357,8 +367,12 @@ layer 2 1 -1 0
 | `swing`, `len`, `echo`, `master` | Swing (0–70), note length (5–100), echo and master volume (0–100), in percent |
 | `key` | 1–12, from C (1) up to B (12). A is 10. |
 | `scale` | 1–12, in the order of the scale table above. Minor Pentatonic is 9. |
-| `layer` | Layer number, voice, octave, mute. Voices: 1 Sine, 2 Tri, 3 Saw, 4 Square, 5 Bell, 6 Pluck. Octave −2 to 2. Mute 0 (off) or 1 (on). |
-| 16 rows of `.` and `#` | The layer's grid. Each row has 16 characters. `#` is a lit pad and `.` is an unlit pad. The first row is the top of the grid. |
+| `layer` | Layer number, voice, octave, mute. Voices: 1 Sine, 2 Tri, 3 Saw, 4 Square, 5 Bell, 6 Pluck, 7 Keys, 8 Wood, 9 Organ, 10 Strings. Octave −2 to 2. Mute 0 (off) or 1 (on). |
+| 16 rows of `.` and `#` | The layer's grid. Each row has 16 characters. `#` is a lit cell and `.` is an unlit cell. The first row is the top of the grid. |
+
+Voices 7 to 10 are newer. Older copies of Tenori-Loop, and the Android version,
+refuse a pattern that uses them and say "no waveform 7" (or 8, 9, 10). Patterns
+with the first six voices work everywhere.
 
 ---
 

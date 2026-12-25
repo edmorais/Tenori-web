@@ -8,13 +8,16 @@ Updated the same day, when the package was merged into the repository
 
 ## Where things stand
 
-The app is complete and working. `build.py` makes three versions of it:
+The app is complete and working. On 25 December 2026 it gained four voices (Keys,
+Wood, Organ, Strings) and a reworked look; `DEVELOPERS.md` has the details.
+
+`build.py` makes three versions of it:
 
 | Output | Used for | State |
 | --- | --- | --- |
 | `docs/` | the installable app, for a web server | live on GitHub Pages: <https://edmorais.github.io/Tenori-web/> |
 | `dist/TenoriLoop-standalone.html` | one file, opened from disk | current |
-| `dist/TenoriLoop.html` | the Claude artifact | the published copy is from 12 October. The only later change is the install code, which stays hidden there, so it needs no update |
+| `dist/TenoriLoop.html` | the Claude artifact | the published copy is from 12 October. It has six voices and the earlier look, so it is out of date |
 
 Published artifact: <https://claude.ai/artifact/ViUXfLZjU2GUTPNS8MgM5r>. To
 update it, publish to that same address and keep its `downloads` capability;
@@ -44,11 +47,15 @@ internals through `window.__tenori`.
 
 Asked for by Eduardo:
 
-- a skeuomorphic instrument look, responsive on desktop and mobile;
-- tactile pads that look lit from inside, with **unlit pads as dark as the
-  original flat ones**;
+- a modern look with **rectangular buttons, raised and shaded**, responsive on
+  desktop and mobile. It sits between the earlier skeuomorphic look and a flat
+  one that was too minimal (25 December 2026);
+- a matrix that looks like **a touch-sensitive grid, not buttons**, with a bit
+  of glow around the lit cells;
+- the display's font looks like an LCD (`fonts/lcd.py` draws it);
 - the name "Tenori-Loop" visible at every size, small and discreet;
-- Bell and Pluck reworked, because the originals sounded poor.
+- Bell and Pluck reworked, because the originals sounded poor;
+- four more voices, and a better look and feel (25 December 2026).
 
 Made during development, with the reasons in `DEVELOPERS.md`:
 
@@ -59,7 +66,8 @@ Made during development, with the reasons in `DEVELOPERS.md`:
 
 ## Not verified
 
-- Nobody reported on how the new Bell and Pluck sound; they were only measured.
+- Nobody reported on how Bell, Pluck, Keys, Wood, Organ and Strings sound; they
+  were only measured.
 - No real phone, and no Safari or Firefox.
 - Accepting Chrome's install dialog, and the installed window after it.
 - Real installs on Android and iOS; both were imitated in Chromium.
@@ -81,7 +89,8 @@ that carries a pattern; chaining slots into a song; MIDI output.
 
 ## Related
 
-- **Tenori·Loop 2 for LÖVE / Android** is a port of this version, with tests
-  that compare it with this code. Its notes are in the Claude project "Creative
+- **Tenori·Loop 2 for LÖVE / Android** is a port of the six-voice version, with
+  tests that compare it with this code. It refuses patterns that use Keys, Wood,
+  Organ or Strings until those are ported. Its notes are in the Claude project "Creative
   Code", as `claude/tenori-loop-love2-README.md`.
 - The API the install key uses: <https://wicg.github.io/install-element>

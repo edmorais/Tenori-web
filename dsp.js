@@ -12,6 +12,7 @@ var TENORI = (function () {
 // everything lives in this closure: global loads are slow in some hosts
 var GRID = 16, LAYERS = 4;
 var W_SINE = 0, W_TRI = 1, W_SAW = 2, W_SQR = 3, W_BELL = 4, W_PLUCK = 5;
+var W_KEYS = 6, W_WOOD = 7, W_ORGAN = 8, W_STRINGS = 9;
 var SCALE_STEPS = [
   [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 8, 11],
   [0, 2, 3, 5, 7, 9, 10], [0, 1, 3, 5, 7, 8, 10], [0, 2, 4, 6, 7, 9, 11],
@@ -22,7 +23,9 @@ var BASE_MIDI = 48;                         // C3 on the bottom row at octave 0
 var LAYER_GAIN = [0.95, 0.80, 0.75, 0.70];
 // Per-waveform trim so a row sounds equally loud whichever voice plays it.
 // Measured by test/audio.js (RMS over the first 250 ms at A3, A4 and A5).
-var WAVE_GAIN = [1.00, 1.00, 0.60, 0.50, 1.00, 0.85];
+// The last four are matched by loudness as heard (K-weighted, same test), because
+// two of them swell or hold and have no comparable first 250 ms.
+var WAVE_GAIN = [1.00, 1.00, 0.60, 0.50, 1.00, 0.85, 0.80, 1.32, 0.38, 0.69];
 
 // Bell: a struck metal bar, built from its own vibration modes rather than
 // from FM. Ratios 2.76, 5.40 and 8.93 are the free-free bar modes of a
@@ -38,6 +41,25 @@ var BELL_MODES = [
   [8.933, 0.07, 0.06]
 ];
 var NMODES = BELL_MODES.length;
+
+// Wood: a marimba bar. Its underside is carved until the second mode sits two
+// octaves up and the third about three octaves and a third, so it sounds round
+// where the Bell shimmers. The last mode is the mallet itself, gone in a few ms.
+var WOOD_MODES = [
+  [1.000, 1.00, 0.95],
+  [3.985, 0.44, 0.34],
+  [9.870, 0.24, 0.12],
+  [6.270, 0.38, 0.03]
+];
+
+// Organ: drawbars, as multiples of the note an octave below, so every partial
+// comes from one phase and they stay locked. 16', 5 1/3', 8', 4', 2 2/3', 2'.
+var DRAWBARS = [[1, 0.42], [3, 0.30], [2, 1.00], [4, 0.46], [6, 0.24], [8, 0.16]];
+var NBARS = DRAWBARS.length;
+var ROTOR_HZ = 5.8;
+
+// Strings: three sawtooths, one centred and two a few cents either side.
+var STRING_DETUNE = [1, Math.pow(2, 6 / 1200), Math.pow(2, -6 / 1200)];
 
 var SIN_N = 4096;
 var SIN_T = new Float32Array(SIN_N + 1);
@@ -74,13 +96,21 @@ function makeVoice(ksMax) {
     nm: 0, mph: new Float64Array(NMODES), minc: new Float64Array(NMODES),
     mamp: new Float32Array(NMODES), mdec: new Float32Array(NMODES),
     fmI: 0, fmDec: 1,
+    // keys, organ, strings: samples left before the release, slow oscillator,
+    // tine partial, and the strings' two-pole filter for each side
+    hold: 0, lfo: 0, tineK: 0, tineA: 0, tineDec: 1,
+    lpA: 0, l1: 0, l2: 0, r1: 0, r2: 0,
     // pluck
     ks: new Float32Array(ksMax), ksLen: 2, ksIdx: 0, ksG: 0.99,
     apC: 0, apX: 0, apY: 0, prev: 0, hpX: 0, hpY: 0
   };
 }
 
-function level(v) { return v.wave === W_BELL ? v.env * v.mamp[0] : v.env; }
+function level(v) {
+  if (v.wave === W_BELL || v.wave === W_WOOD) return v.env * v.mamp[0];
+  if (v.wave === W_STRINGS && v.attacking) return 1;   // a swell starts silent, but it isn't a spare voice
+  return v.env;
+}
 
 function TenoriEngine(sr, maxVoice) {
   var E = {};
@@ -130,19 +160,7 @@ function TenoriEngine(sr, maxVoice) {
     if (wv === W_BELL) {
       v.atkInc = 1 / (0.0015 * sr);               // a mallet, not a bow
       v.envDec = Math.pow(0.0004, 1 / (Math.max(0.05, len) * 6 * sr));
-      var nm = 0;
-      for (var k = 0; k < NMODES; k++) {
-        var f = freq * BELL_MODES[k][0];
-        if (f > sr * 0.42) break;                 // nothing to say above Nyquist
-        // high modes of a high note die faster, as they do on a real bar
-        var t = Math.max(0.04, len * BELL_MODES[k][2] / (1 + f / 6000));
-        v.mph[nm] = k * 0.13;                     // decorrelate the onsets a little
-        v.minc[nm] = f / sr;
-        v.mamp[nm] = BELL_MODES[k][1];
-        v.mdec[nm] = Math.pow(0.001, 1 / (t * sr));
-        nm++;
-      }
-      v.nm = nm;
+      strike(v, BELL_MODES, freq, len, 0.04, 6000);
       v.fmI = accent ? 0.085 : 0.06;              // brief hammer brightness (turns)
       v.fmDec = Math.pow(0.001, 1 / (0.09 * sr));
     } else if (wv === W_PLUCK) {
@@ -150,6 +168,42 @@ function TenoriEngine(sr, maxVoice) {
       v.env = 1;                                  // the string is the attack
       v.attacking = false;
       v.envDec = Math.pow(0.0004, 1 / (Math.max(0.05, len) * 2.1 * sr));
+    } else if (wv === W_WOOD) {
+      v.atkInc = 1 / (0.001 * sr);
+      v.envDec = Math.pow(0.0004, 1 / (Math.max(0.05, len) * 6 * sr));
+      strike(v, WOOD_MODES, freq, len, 0.028, 3500);
+      v.fmI = accent ? 0.05 : 0.03;
+      v.fmDec = Math.pow(0.001, 1 / (0.03 * sr));
+    } else if (wv === W_KEYS) {
+      // An electric piano: a sine bent by itself, which adds harmonics in tune,
+      // bright when struck and nearly pure as it fades. High notes are bent
+      // less. A short high partial is the hammer meeting the tine.
+      v.atkInc = 1 / (0.0015 * sr);
+      v.envDec = Math.pow(0.001, 1 / (Math.max(0.12, len * 1.25) * sr));
+      v.mph[0] = 0; v.minc[0] = Math.min(freq * 1.0009 / sr, 0.45);
+      v.fmI = (accent ? 0.38 : 0.28) / (1 + freq / 1600);
+      v.fmDec = Math.pow(0.16, 1 / (Math.max(0.12, len) * sr));
+      v.tineK = freq * 14 < sr * 0.42 ? 14 : freq * 7 < sr * 0.42 ? 7 : 0;
+      v.tineA = v.tineK ? (accent ? 0.20 : 0.13) : 0;
+      v.tineDec = Math.pow(0.001, 1 / (0.16 * sr));
+    } else if (wv === W_ORGAN) {
+      // Held at full level for the note's length, then let go: the only voices
+      // here that do so are this one and Strings.
+      v.inc = v.inc * 0.5;
+      v.atkInc = 1 / (0.003 * sr);
+      v.hold = Math.round(len * 0.75 * sr);
+      v.envDec = Math.pow(0.001, 1 / (Math.max(0.05, len * 0.25) * sr));
+      for (var b = 0; b < NBARS; b++) v.mamp[b] = freq * 0.5 * DRAWBARS[b][0] < sr * 0.42 ? DRAWBARS[b][1] : 0;
+      v.lfo = 0;
+      v.fmI = freq * 3 < sr * 0.42 ? (accent ? 0.6 : 0.4) : 0;   // percussion on the third harmonic
+      v.fmDec = Math.pow(0.001, 1 / (0.22 * sr));
+    } else if (wv === W_STRINGS) {
+      v.atkInc = 1 / ((0.03 + 0.16 * len) * sr);                 // a bow, not a hammer
+      v.hold = Math.round(len * 0.35 * sr);
+      v.envDec = Math.pow(0.001, 1 / ((0.08 + len * 0.75) * sr));
+      for (var q = 0; q < 3; q++) { v.mph[q] = q * 0.11; v.minc[q] = Math.min(freq * STRING_DETUNE[q] / sr, 0.45); }
+      v.lpA = 1 - Math.exp(-2 * Math.PI * Math.min(sr * 0.3, (accent ? 900 : 650) + freq * 3) / sr);
+      v.l1 = 0; v.l2 = 0; v.r1 = 0; v.r2 = 0;
     }
 
     var p = Math.max(-1, Math.min(1, pan));
@@ -157,6 +211,23 @@ function TenoriEngine(sr, maxVoice) {
     v.ampL = g * Math.cos((p + 1) * Math.PI * 0.25);
     v.ampR = g * Math.sin((p + 1) * Math.PI * 0.25);
     v.active = true;
+  }
+
+  // Sets up a struck bar from its table of vibration modes.
+  function strike(v, modes, freq, len, minT, damp) {
+    var nm = 0;
+    for (var k = 0; k < modes.length; k++) {
+      var f = freq * modes[k][0];
+      if (f > sr * 0.42) { if (modes === BELL_MODES) break; continue; }   // nothing to say above Nyquist
+      // high modes of a high note die faster, as they do on a real bar
+      var t = Math.max(minT, len * modes[k][2] / (1 + f / damp));
+      v.mph[nm] = k * 0.13;                     // decorrelate the onsets a little
+      v.minc[nm] = f / sr;
+      v.mamp[nm] = modes[k][1];
+      v.mdec[nm] = Math.pow(0.001, 1 / (t * sr));
+      nm++;
+    }
+    v.nm = nm;
   }
 
   // Extended Karplus-Strong. The loop is the delay line, a two-point average
@@ -229,7 +300,7 @@ function TenoriEngine(sr, maxVoice) {
     var end = off + n;
     var wave = v.wave;
 
-    if (wave === W_BELL) {
+    if (wave === W_BELL || wave === W_WOOD) {
       var nm = v.nm, mph = v.mph, minc = v.minc, mamp = v.mamp, mdec = v.mdec;
       var fmI = v.fmI, fmDec = v.fmDec;
       for (i = off; i < end; i++) {
@@ -287,6 +358,76 @@ function TenoriEngine(sr, maxVoice) {
       v.env = env;
       v.attacking = false;
       if (env < 0.0001) v.active = false;
+      return;
+    }
+
+    if (wave === W_KEYS) {
+      var kp = v.phase, ki = v.inc, kq = v.mph[0], kj = v.minc[0], bend = v.fmI, bendDec = v.fmDec;
+      var tk = v.tineK, ta = v.tineA, tineDec = v.tineDec;
+      for (i = off; i < end; i++) {
+        s = sinT(kp + bend * sinT(kp)) + 0.4 * sinT(kq + bend * sinT(kq)) + ta * sinT(kp * tk);
+        kp += ki; if (kp >= 1) kp -= 1;
+        kq += kj; if (kq >= 1) kq -= 1;
+        bend *= bendDec; ta *= tineDec;
+        if (v.attacking) {
+          env += v.atkInc;
+          if (env >= 1) { env = 1; v.attacking = false; }
+        } else env *= v.envDec;
+        s *= env * 0.7;
+        L[i] += s * aL; R[i] += s * aR;
+      }
+      v.phase = kp; v.mph[0] = kq; v.fmI = bend < 1e-6 ? 0 : bend; v.tineA = ta < 1e-6 ? 0 : ta;
+      v.env = env;
+      if (!v.attacking && env < 0.0001) v.active = false;
+      return;
+    }
+
+    if (wave === W_ORGAN) {
+      var op = v.phase, oi = v.inc, lfo = v.lfo, li = ROTOR_HZ / sr, perc = v.fmI, percDec = v.fmDec, hold = v.hold;
+      var d = v.mamp, d0 = d[0], d1 = d[1], d2 = d[2], d3 = d[3], d4 = d[4], d5 = d[5];
+      for (i = off; i < end; i++) {
+        var rot = sinT(lfo);                      // the turning speaker: a little louder and sharper as it faces you
+        s = d0 * sinT(op) + d1 * sinT(op * 3) + d2 * sinT(op * 2) + d3 * sinT(op * 4) +
+            (d4 + perc) * sinT(op * 6) + d5 * sinT(op * 8);
+        op += oi * (1 + 0.0018 * rot); if (op >= 1) op -= 1;
+        lfo += li; if (lfo >= 1) lfo -= 1;
+        perc *= percDec;
+        if (v.attacking) {
+          env += v.atkInc;
+          if (env >= 1) { env = 1; v.attacking = false; }
+        } else if (hold > 0) hold--;
+        else env *= v.envDec;
+        s *= env * 0.45 * (1 + 0.10 * rot);
+        L[i] += s * aL; R[i] += s * aR;
+      }
+      v.phase = op; v.lfo = lfo; v.fmI = perc < 1e-6 ? 0 : perc; v.hold = hold;
+      v.env = env;
+      if (!v.attacking && env < 0.0001) v.active = false;
+      return;
+    }
+
+    if (wave === W_STRINGS) {
+      var sp = v.mph, si = v.minc, p0s = sp[0], p1s = sp[1], p2s = sp[2], i0 = si[0], i1 = si[1], i2 = si[2];
+      var l1 = v.l1, l2 = v.l2, r1 = v.r1, r2 = v.r2, lpA = v.lpA, held = v.hold;
+      for (i = off; i < end; i++) {
+        var mid = 0.7 * (2 * p0s - 1 - polyBlep(p0s, i0));
+        var up = 2 * p1s - 1 - polyBlep(p1s, i1), dn = 2 * p2s - 1 - polyBlep(p2s, i2);
+        p0s += i0; if (p0s >= 1) p0s -= 1;
+        p1s += i1; if (p1s >= 1) p1s -= 1;
+        p2s += i2; if (p2s >= 1) p2s -= 1;
+        var cut = lpA * (0.45 + 0.55 * env);      // the tone opens as the bow digs in
+        l1 += (mid + 0.8 * up + 0.3 * dn - l1) * cut; l2 += (l1 - l2) * cut;
+        r1 += (mid + 0.3 * up + 0.8 * dn - r1) * cut; r2 += (r1 - r2) * cut;
+        if (v.attacking) {
+          env += v.atkInc;
+          if (env >= 1) { env = 1; v.attacking = false; }
+        } else if (held > 0) held--;
+        else env *= v.envDec;
+        L[i] += l2 * env * 0.5 * aL; R[i] += r2 * env * 0.5 * aR;
+      }
+      sp[0] = p0s; sp[1] = p1s; sp[2] = p2s; v.l1 = l1; v.l2 = l2; v.r1 = r1; v.r2 = r2; v.hold = held;
+      v.env = env;
+      if (!v.attacking && env < 0.0001) v.active = false;
       return;
     }
 
