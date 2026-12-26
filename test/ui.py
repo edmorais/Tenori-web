@@ -137,6 +137,14 @@ with sync_playwright() as p:
         seen.add(tuple(pg.evaluate("() => { const r = document.getElementById('grid').getBoundingClientRect(); return [Math.round(r.top + scrollY), Math.round(r.width)]; }")))
     pg.locator('.skey').nth(2).tap(); pg.wait_for_timeout(80)
     check(pg.evaluate("() => { const e = document.getElementById('rdMsg'); return e.textContent.length > 40 && e.scrollHeight <= e.clientHeight + 2; }"), 'a long message fits on a phone display')
+    for w, h in ((390, 844), (390, 664), (360, 640), (430, 932)):
+        pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(250)
+        r = pg.evaluate("() => [document.querySelector('.bezel').getBoundingClientRect().width / innerWidth, document.documentElement.scrollWidth <= innerWidth]")
+        got = []
+        for c, row in ((0, 0), (15, 15), (0, 15), (15, 0)):          # the four corners
+            was = pg.evaluate("([c, r]) => window.__tenori.S.cells[c * 16 + r]", [c, row]); x, y = cell_point(pg, c, row); pg.touchscreen.tap(x, y)
+            got.append(pg.evaluate("([c, r]) => window.__tenori.S.cells[c * 16 + r]", [c, row]) != was)
+        check(r[0] > 0.96 and r[1] and all(got), 'at %d x %d the matrix takes %d%% of the width, and its corners answer to touch' % (w, h, r[0] * 100))
     check(len(seen) == 1, 'the grid stays put on all four pages of a phone %s' % sorted(seen))
     ctx.close()
     b.close()

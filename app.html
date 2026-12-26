@@ -346,10 +346,13 @@ textarea {
 .device:not([data-layout="desk"]) .rd-sub.msg .rd-msg { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; overflow-wrap: anywhere; }
 @media (max-height: 480px) { .rd-step i { display: none; } .device[data-layout="land"] .tools { margin-bottom: 14px; } }
 /* compact phones */
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .device { --lcd: 13.333px; }
-  .device { padding: 24px 10px 10px; gap: 10px; }
-  .stage { padding-inline: 10px; padding-block: 8px; }
+  /* the case fills the screen's width, and the matrix runs almost to its edges */
+  .stage { padding: 0; }
+  .device { padding: 24px 10px 8px; gap: 8px; border-inline: 0; border-radius: 0; }
+  .matrix { margin-inline: -6px; } .bezel { padding: 3px; }
+  .device:not([data-layout="desk"]) .panel { gap: 8px; padding-bottom: 10px; } .device[data-layout="port"] .panel[data-tab="mix"] { gap: 2px; } .deck { --dg: 8px; }
   .brand { left: 11px; right: 11px; } .brand small { display: none; }
   .instkey { right: 10px; top: 3px; }
   .key.play { min-width: 70px; }

@@ -201,7 +201,9 @@ function sizeGrid() {
   if (side === G.side && dpr === G.dpr) return;
   G.side = side; G.dpr = dpr;
   cv.width = side; cv.height = side;
-  G.cell = Math.floor(side * 0.93 / GRID);        // whole pixels, so the printed lines stay sharp
+  // whole pixels, so the printed lines stay sharp; on a phone the margin is only
+  // as wide as the dots beside the root rows need
+  G.cell = Math.floor(side * (r.width <= 480 && device.dataset.layout === 'port' ? 0.955 : 0.93) / GRID);
   G.pad = Math.floor((side - G.cell * GRID) / 2);
   makeSprites();
 }
@@ -978,13 +980,14 @@ function layout() {
   var W = document.documentElement.clientWidth, H = window.innerHeight;
   var mode = (W >= 980 && H >= 820 && W / H >= 1.2) ? 'desk' : (W / H >= 1.05 && W >= 560) ? 'land' : 'port';
   device.dataset.layout = mode;
-  var gut = W <= 420 ? 10 : 16;
-  document.querySelector('.stage').style.paddingBlock = mode === 'desk' ? '12px' : '8px';
-  var devPad = W <= 420 ? 10 : 14, padV = W <= 420 ? 34 : 40, gap = 12;   // padV: the case's top margin carries the name
+  var phone = mode === 'port' && W <= 480;         // the same width as in the style sheet
+  var gut = 16;
+  document.querySelector('.stage').style.paddingBlock = mode === 'desk' ? '12px' : phone ? '0' : '8px';
+  var devPad = 14, padV = 40, gap = 12;   // padV: the case's top margin carries the name
   var m;
   if (mode === 'port') {
     var colW = Math.min(W - 2 * gut, 560) - 2 * devPad;
-    m = Math.min(colW, Math.max(260, H * 0.6));
+    m = phone ? W - 8 : Math.min(colW, Math.max(260, H * 0.6));
   } else if (mode === 'land') {
     m = Math.min(H - 20 - padV, (Math.min(W, 1240) - 2 * gut - 2 * devPad - gap) * 0.6);
   } else {
@@ -1005,16 +1008,18 @@ function layout() {
     var room = Math.max(tall.voice, tall.scale, tall.mix);
     panels.style.minHeight = room + 'px';
     // give back the few pixels that would push the deck past the screen,
-    // but never shrink the matrix below 85% of the column
-    var floor = Math.floor(document.querySelector('.bezel').getBoundingClientRect().width * 0.85);
+    // but never shrink the matrix below 85% of the column. On a phone the width
+    // matters more: trim at most 6%, and only when that makes everything fit
+    var floor = Math.floor(document.querySelector('.bezel').getBoundingClientRect().width * (phone ? 0.94 : 0.85));
+    var extra = Math.max(0, tall[curTab] - room);          // FILE is longer; the matrix must not depend on the page in use
     for (var it = 0; it < 4; it++) {
-      var over = document.documentElement.scrollHeight - H;
+      var over = document.documentElement.scrollHeight - H - extra;
       if (over <= 0) break;
       var real = document.querySelector('.bezel').getBoundingClientRect().width;
-      if (real <= floor) break;
+      if (real <= floor || (phone && over > real - floor)) break;
       device.style.setProperty('--m', Math.max(floor, Math.floor(real - over)) + 'px');
     }
-    var spare = H - device.offsetHeight - 16;
+    var spare = H - device.offsetHeight - (phone ? 0 : 16);
     if (tall.file > room && spare > 0) panels.style.minHeight = Math.min(tall.file, room + spare) + 'px';
   }
   requestAnimationFrame(sizeGrid);

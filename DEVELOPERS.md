@@ -137,9 +137,15 @@ In the largest layout the two columns of panels divide at different heights
 FILE, so the voice keys can be 62 px tall without a taller page. In the tabbed
 landscape layout they are 76 px at most.
 
-In portrait the matrix gives back a few pixels when the deck would run past the
-screen, down to 85 % of its width. `layout()` also gives every page the height
-of the tallest one that fits, so the grid stays put when you change page. Only very short phones (360 × 640) scroll.
+On a phone (portrait, up to 480 px wide) the case fills the screen's width and the
+matrix runs to 4 px from its edges, because the size of a cell is what makes it
+easy to hit. It gives back at most 6 % of its width, and only when that makes the
+whole page fit. A phone browser with its address bar showing is usually too short
+for everything, so the page scrolls and the matrix keeps its size. On larger
+portrait windows it can shrink to 85 % of the column.
+
+`layout()` also gives every page the height of the tallest one that fits, so the
+grid stays put when you change page.
 
 **Rectangular and raised** (25 December 2026). The first version of this page
 copied a piece of hardware closely: a metal case with screws, silicone keys and
@@ -398,7 +404,7 @@ and the echo feedback were sinking into denormal numbers (a hundredfold
 slowdown), and the engine first ran 25 times slower because of global lookups,
 so it now lives in a closure.
 
-**Interface.** 46 checks in headless Chromium, all passing, on both audio
+**Interface.** 50 checks in headless Chromium, all passing, on both audio
 paths:
 
 - the demo pattern makes sound and the step readout follows it;
@@ -447,7 +453,8 @@ local web server:
 
 **Layout.** Screenshots at 1440 × 900, 1280 × 720, 390 × 844 (phone),
 844 × 390 (phone landscape), 820 × 1180 (tablet) and 360 × 640. None scrolls
-sideways. Only 360 × 640, and the FILE page on a phone, scroll at all.
+sideways. Only 360 × 640, and the FILE page on a phone, scroll at all. (A phone browser
+with its address bar showing is shorter than these sizes, and scrolls.)
 
 ## What was and wasn't verified
 
