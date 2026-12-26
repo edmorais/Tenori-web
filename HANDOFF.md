@@ -53,6 +53,7 @@ Asked for by Eduardo:
 - a matrix that looks like **a touch-sensitive grid, not buttons**, with a bit
   of glow around the lit cells;
 - the display's font looks like an LCD (`fonts/lcd.py` draws it);
+- a light look, with a key at the top right that changes it (26 December 2026);
 - the name "Tenori-Loop" visible at every size, small and discreet;
 - Bell and Pluck reworked, because the originals sounded poor;
 - four more voices, and a better look and feel (25 December 2026).

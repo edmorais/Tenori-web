@@ -25,6 +25,9 @@ and Yamaha.
 3. **Change the pattern while it plays.** Tap cells to add or remove notes.
 4. **Press STOP** to stop. Notes that are already sounding fade out naturally.
 
+The small key at the top right, with a sun or a moon, changes between the dark and
+the light look. Tenori-Loop starts dark and remembers your choice.
+
 The first time you open Tenori-Loop, a short demo pattern is loaded. After that,
 it opens with the pattern you were working on last.
 

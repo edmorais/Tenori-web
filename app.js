@@ -9,8 +9,25 @@ var WAVE_HINTS = ['a pure, soft tone', 'mellow and hollow', 'bright and buzzy', 
 var KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 var SCALE_NAMES = ['Major', 'Nat Minor', 'Harm Minor', 'Dorian', 'Phrygian', 'Lydian',
   'Mixolydian', 'Major Pent', 'Minor Pent', 'Blues', 'Whole Tone', 'Chromatic'];
-var LAYER_COL = ['#ffb24c', '#56d8ff', '#ff6fc0', '#9bff7a'];
-var LAYER_RGB = LAYER_COL.map(function (h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; });
+// The two looks. app.html has the page's colours as tokens; these are the ones
+// drawn on the canvases. On the dark glass light is added; on the white one,
+// where adding light shows nothing, colour is laid over it instead.
+var LOOKS = {
+  dark: { bar: '#171a20', cell: ['#0c0f13', '#12161c'], touch: 'rgba(200,220,245,.07)', line: 'rgba(150,172,205,.17)', beatLine: 'rgba(165,188,222,.24)',
+    glass: ['#0a0c10', '#08090c'], tick: 'rgba(123,134,154,.22)', tickBeat: 'rgba(150,162,184,.75)', root: 'rgba(87,224,200,.8)',
+    head: 'rgba(165,200,245,.11)', headTick: '#9ff5e4', headGlow: '#57e0c8', halo: 'screen', light: 'lighter', scope: '#57e0c8', scopeMid: 'rgba(87,224,200,.12)', scopeGlow: 4 },
+  light: { bar: '#f2f4f7', cell: ['#fbfcfd', '#eef1f5'], touch: 'rgba(60,80,110,.08)', line: 'rgba(70,90,120,.2)', beatLine: 'rgba(60,80,110,.32)',
+    glass: ['#eef1f5', '#eef1f5'], tick: 'rgba(70,85,110,.25)', tickBeat: 'rgba(60,75,100,.75)', root: 'rgba(8,112,95,.85)',
+    head: 'rgba(30,70,120,.1)', headTick: '#08705f', headGlow: 'rgba(16,195,164,.9)', halo: 'multiply', light: 'source-over', scope: '#15231e', scopeMid: 'rgba(21,35,30,.16)', scopeGlow: 0 }
+};
+var LOOK, LAYER_COL, LAYER_RGB;
+function readLook() {
+  LOOK = LOOKS[document.documentElement.dataset.look === 'light' ? 'light' : 'dark'];
+  var cs = getComputedStyle(document.documentElement);
+  LAYER_COL = [1, 2, 3, 4].map(function (n) { return cs.getPropertyValue('--l' + n).trim(); });
+  LAYER_RGB = LAYER_COL.map(function (h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; });
+}
+readLook();
 var FILE_MAGIC = 'TENORILOOP', FILE_VER = 1;
 var STORE = 'tenori-loop:';
 var COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -131,9 +148,9 @@ function makeSprites(forceCs) {
   var l = ln, w = cs - ln, mid = l + w / 2;                       // the light fills the cell, up to the lines
 
   function glass(x, beat, touched) {
-    x.fillStyle = beat ? '#12161c' : '#0c0f13'; x.fillRect(0, 0, cs, cs);
-    if (touched) { x.fillStyle = 'rgba(200,220,245,.07)'; x.fillRect(ln, ln, cs - ln, cs - ln); }
-    x.fillStyle = 'rgba(150,172,205,.17)'; x.fillRect(0, 0, cs, ln); x.fillRect(0, ln, ln, cs - ln);
+    x.fillStyle = LOOK.cell[beat ? 1 : 0]; x.fillRect(0, 0, cs, cs);
+    if (touched) { x.fillStyle = LOOK.touch; x.fillRect(ln, ln, cs - ln, cs - ln); }
+    x.fillStyle = LOOK.line; x.fillRect(0, 0, cs, ln); x.fillRect(0, ln, ln, cs - ln);
   }
   function radial(x, r, stops) {
     var gr = x.createRadialGradient(mid, mid, 0, mid, mid, r);
@@ -231,12 +248,12 @@ function drawBoard() {
   var b = board.getContext('2d');
   b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
   var bg = b.createLinearGradient(0, 0, 0, s);
-  bg.addColorStop(0, '#0a0c10'); bg.addColorStop(1, '#08090c');
+  bg.addColorStop(0, LOOK.glass[0]); bg.addColorStop(1, LOOK.glass[1]);
   b.fillStyle = bg; b.fillRect(0, 0, s, s);
 
   // printed on the glass: a tick over every step, brighter on the beat, and a dot beside every root row
-  for (c = 0; c < GRID; c++) { b.fillStyle = c % 4 ? 'rgba(123,134,154,.22)' : 'rgba(150,162,184,.75)'; tick(b, c); }
-  b.fillStyle = 'rgba(87,224,200,.8)';
+  for (c = 0; c < GRID; c++) { b.fillStyle = c % 4 ? LOOK.tick : LOOK.tickBeat; tick(b, c); }
+  b.fillStyle = LOOK.root;
   rootRows().forEach(function (r) { b.beginPath(); b.arc(G.pad * 0.5, cellY(r) + cs / 2, Math.max(1.2, G.pad * 0.13), 0, Math.PI * 2); b.fill(); });
 
   var held = {}, lit = [];
@@ -253,12 +270,12 @@ function drawBoard() {
   }
   // a heavier line on every beat, and the two edges the cells don't draw
   var ln = Math.max(1, Math.round(cs * 0.022)), end = cs * GRID;
-  b.fillStyle = 'rgba(165,188,222,.24)';
+  b.fillStyle = LOOK.beatLine;
   for (c = 0; c <= GRID; c += 4) b.fillRect(G.pad + c * cs, G.pad, ln, end);
-  b.fillStyle = 'rgba(150,172,205,.17)'; b.fillRect(G.pad, G.pad + end, end + ln, ln);
+  b.fillStyle = LOOK.line; b.fillRect(G.pad, G.pad + end, end + ln, ln);
   // lit cells glow: a halo close to the edge, and fainter light further out.
   // 'screen' keeps a crowded pattern from washing out.
-  b.globalCompositeOperation = 'screen';
+  b.globalCompositeOperation = LOOK.halo;
   for (var i = 0; i < lit.length; i += 3) {
     b.globalAlpha = 0.6; b.drawImage(spr.halo[cur], lit[i] - cs, lit[i + 1] - cs, cs * 3, cs * 3);
     b.globalAlpha = 0.3; b.drawImage(spr.glow[cur], lit[i] - cs, lit[i + 1] - cs, cs * 3, cs * 3);
@@ -269,8 +286,8 @@ function drawBoard() {
 function tick(x, c) { x.fillRect(cellX(c) + G.cell * 0.14, G.pad * 0.38, G.cell * 0.72, Math.max(1, G.pad * 0.13)); }
 
 function drawPlayhead(c, k) {                    // the column lights up from behind
-  g.globalAlpha = k; g.fillStyle = 'rgba(165,200,245,.11)'; g.fillRect(cellX(c), G.pad, G.cell, G.cell * GRID);
-  g.fillStyle = '#9ff5e4'; g.shadowColor = '#57e0c8'; g.shadowBlur = G.pad * 0.5; tick(g, c); g.shadowBlur = 0;
+  g.globalAlpha = k; g.fillStyle = LOOK.head; g.fillRect(cellX(c), G.pad, G.cell, G.cell * GRID);
+  g.fillStyle = LOOK.headTick; g.shadowColor = LOOK.headGlow; g.shadowBlur = G.pad * 0.5; tick(g, c); g.shadowBlur = 0;
   g.globalAlpha = 1;
 }
 
@@ -282,12 +299,17 @@ function drawGrid(now) {
   g.drawImage(board, 0, 0);
   for (var q = 0; q < flash.length; q++) if (flash[q] > 0.02) glowList.push(q >> 8, (q >> 4) & 15, q & 15, flash[q]);
 
-  g.globalCompositeOperation = 'lighter';
+  g.globalCompositeOperation = LOOK.light;
   if (displayStep >= 0 && S.P.playing) {
     // the column just left fades over the step, like a phosphor
     var fade = 1 - (now - stepAt) / (1000 * stepLen);
     if (fade > 0 && !CALM.matches) drawPlayhead((displayStep + GRID - 1) % GRID, fade * 0.45);
     drawPlayhead(displayStep, 1);
+    // laid over a note, the light look's column would dull it: draw those notes again
+    if (LOOK === LOOKS.light && !S.mute[cur]) for (r = 0; r < GRID; r++) for (c = 0; c < 2; c++) {
+      var pc = (displayStep + GRID - c) % GRID;
+      if (S.cells[ci(cur, pc, r)]) { g.globalAlpha = 1; g.drawImage(spr.on[cur], cellX(pc), cellY(r), cs, cs); }
+    }
   }
   if (hover && !S.cells[ci(cur, hover[0], hover[1])]) g.drawImage(spr.rim[cur], cellX(hover[0]), cellY(hover[1]), cs, cs);
 
@@ -396,8 +418,8 @@ function buildLayers() {
   var box = $('layers'); box.innerHTML = '';
   for (var L = 0; L < LAYERS; L++) {
     var b = document.createElement('button');
-    b.className = 'key lkey'; b.dataset.l = L; b.style.setProperty('--lc', LAYER_COL[L]);
-    b.innerHTML = '<span class="leds"><span class="led m"></span><span class="led s" style="--lc:' + LAYER_COL[L] + '"></span></span><span class="num">' + (L + 1) + '</span><span class="sub"></span><span class="bar"><i></i></span>';
+    b.className = 'key lkey'; b.dataset.l = L; b.style.setProperty('--lc', 'var(--l' + (L + 1) + ')');
+    b.innerHTML = '<span class="leds"><span class="led m"></span><span class="led s" style="--lc:var(--l' + (L + 1) + ')"></span></span><span class="num">' + (L + 1) + '</span><span class="sub"></span><span class="bar"><i></i></span>';
     b.title = 'Layer ' + (L + 1) + ' (' + (L + 1) + '). Tap the selected layer again to mute it.';
     b.addEventListener('click', (function (L) { return function () {
       if (L === curLayer) { toggleMute(); return; }
@@ -578,11 +600,11 @@ function syncUI() {
   });
   $('btMute').classList.toggle('lit', !!S.mute[curLayer]);
   $('btMute').setAttribute('aria-pressed', S.mute[curLayer] ? 'true' : 'false');
-  document.documentElement.style.setProperty('--accent', LAYER_COL[curLayer]);
+  document.documentElement.style.setProperty('--accent', 'var(--l' + (curLayer + 1) + ')');
   document.querySelectorAll('.wkey').forEach(function (b) {
     var on = +b.dataset.w === S.wave[curLayer];
     b.classList.toggle('latched', on); b.classList.toggle('lit', on);
-    b.style.setProperty('--lc', LAYER_COL[curLayer]);
+    b.style.setProperty('--lc', 'var(--accent)');
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   $('voiceTitle').textContent = 'LAYER ' + (curLayer + 1) + ' · VOICE';
@@ -701,6 +723,23 @@ var autoT = 0;
 function scheduleAutosave() { clearTimeout(autoT); autoT = setTimeout(function () { sset('autosave', serialize()); }, 400); }
 window.addEventListener('pagehide', function () { sset('autosave', serialize()); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) sset('autosave', serialize()); });
+// The look: dark unless the light one was chosen. A script at the top of the page
+// sets it before the first paint; the choice outlives the page where storage does.
+function syncLook() {
+  var light = LOOK === LOOKS.light, b = $('btLook');
+  b.title = 'Change to the ' + (light ? 'dark' : 'light') + ' look';
+  b.setAttribute('aria-label', b.title);
+  var bar = document.querySelector('meta[name="theme-color"]');       // the installed app's title bar
+  if (bar) bar.content = LOOK.bar;
+}
+$('btLook').addEventListener('click', function () {
+  var light = LOOK !== LOOKS.light;
+  if (light) document.documentElement.dataset.look = 'light'; else delete document.documentElement.dataset.look;
+  readLook();
+  if (G.spr) makeSprites();
+  syncLook(); sset('look', light ? 'light' : 'dark');
+});
+syncLook();
 function saveUIPrefs() { sset('ui', JSON.stringify({ tab: curTab, layer: curLayer })); }
 
 var saveArmed = false;
@@ -1040,7 +1079,7 @@ function drawScope() {
   // the last trace fades like a phosphor instead of vanishing
   sg.globalCompositeOperation = 'destination-out'; sg.fillStyle = 'rgba(0,0,0,.42)'; sg.fillRect(0, 0, w, h);
   sg.globalCompositeOperation = 'source-over';
-  sg.strokeStyle = 'rgba(87,224,200,.12)'; sg.lineWidth = 1;
+  sg.strokeStyle = LOOK.scopeMid; sg.lineWidth = 1;
   sg.beginPath(); sg.moveTo(0, h / 2); sg.lineTo(w, h / 2); sg.stroke();
   if (!A.analyser) return;
   if (!scopeBuf) scopeBuf = new Float32Array(A.analyser.fftSize);
@@ -1050,7 +1089,7 @@ function drawScope() {
   scopePk = Math.max(pk, scopePk * 0.97, 0.001);
   var gain = Math.min(7, 0.44 / scopePk);            // quiet patterns still draw a shape
   for (var i = 1; i < n / 2; i++) if (scopeBuf[i - 1] < 0 && scopeBuf[i] >= 0) { st = i; break; }   // trigger on a rising zero
-  sg.strokeStyle = '#57e0c8'; sg.lineWidth = Math.max(1, dpr); sg.shadowColor = '#57e0c8'; sg.shadowBlur = 4 * dpr;
+  sg.strokeStyle = LOOK.scope; sg.lineWidth = Math.max(1, dpr); sg.shadowColor = LOOK.scope; sg.shadowBlur = LOOK.scopeGlow * dpr;
   sg.beginPath();
   var span = n / 2;
   for (i = 0; i < span; i++) {

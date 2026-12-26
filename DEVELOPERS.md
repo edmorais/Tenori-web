@@ -180,6 +180,26 @@ The teal accent and the four layer colours are the LÖVE build's. Beat columns a
 a shade lighter, a tick marks every step (brighter on the beat) and a dot marks
 every root row.
 
+**Two looks** (26 December 2026). `#btLook`, in the case's top margin, changes
+between dark and light:
+
+- every colour of the page is a token in `:root`, and
+  `:root[data-look="light"]` gives the light values. Add a new colour to both.
+  The attribute is not `data-theme`, because claude.ai may set that one itself;
+- the canvases can't use the tokens directly, so `LOOKS` in `app.js` has the
+  matrix's and the scope's colours. The four layer colours are read from the page
+  (`readLook()`), and a change of look draws the sprites again;
+- adding light shows nothing on white, so the light matrix lays colour over the
+  glass: `multiply` for the halos in place of `screen`, and `source-over` in place
+  of `lighter`. The notes under the playhead are drawn again on top of it, or it
+  would dull them;
+- the light display is a reflective LCD, with dark letters on grey-green;
+- dark is the default, whatever the system prefers: it is the app's own look. The
+  choice is stored as `look`, and a script right after the styles applies it before
+  the first paint;
+- the installed app's title bar follows (`theme-color`). On an iPhone the status
+  text is always white, so its strip stays dark.
+
 **Light and feedback** (25 December 2026). The light is meant to tell you
 something, not only to decorate:
 
@@ -404,7 +424,7 @@ and the echo feedback were sinking into denormal numbers (a hundredfold
 slowdown), and the engine first ran 25 times slower because of global lookups,
 so it now lives in a closure.
 
-**Interface.** 50 checks in headless Chromium, all passing, on both audio
+**Interface.** 56 checks in headless Chromium, all passing, on both audio
 paths:
 
 - the demo pattern makes sound and the step readout follows it;
@@ -415,6 +435,8 @@ paths:
 - layers, mute, voices, octave limits, piano key, mode, faders by drag and
   keyboard, keyboard shortcuts;
 - store, clear, recall a slot exactly; reload restores the pattern and slots;
+- both looks: dark first, the change, the choice remembered, and the key working in
+  a sandboxed frame;
 - 12 malformed files refused without a crash, the live pattern untouched,
   Windows line endings accepted.
 
@@ -433,7 +455,7 @@ paths:
 - worst case, 56 s of audio (8 passes at 40 BPM, dense bells, full echo)
   renders in about 4 s.
 
-**Installable app.** 36 checks, all passing, with the repository served on a
+**Installable app.** 37 checks, all passing, with the repository served on a
 local web server:
 
 - Chrome reads the manifest with no errors and reports no installability

@@ -6,7 +6,8 @@
 <style>
 /* Layout: a single instrument body. Portrait stacks display, matrix and deck;
    landscape puts the matrix beside a tabbed deck; a large desktop window
-   shows every control page at once. One dark look: rectangular keys, raised and shaded. */
+   shows every control page at once. Rectangular keys, raised and shaded, in a dark
+   and a light look: every colour is a token here, with its light value below. */
 /*__LCD__*/
 :root {
   --room:      #0a0c0f;
@@ -28,8 +29,53 @@
   --ink-dim:   #98a4b8;
   --vfd:       #57e0c8;      /* the LÖVE build's accent */
   --vfd-dim:   #3d9c8c;
+  --lamp:      var(--vfd);   /* a small light that is on */
+  --go:        #6dff8f;      /* PLAY */
+  --stop:      #fff;
+  --cap:       #e2e8f1;      /* lettering on the keys */
+  --cap-dim:   #b4bdcb;
+  --cap-cut:   0 -1px 0 rgba(0,0,0,.45);
+  --brand:     #a3adbf;
+  --brand-dim: #8590a3;
+  --lc-text:   100%;         /* how much of a layer's colour its lettering keeps */
   --mute:      #ff5a6e;
   --led-off:   #0a0c0f;
+  --led-cut:   inset 0 1px 1px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.12);
+  --key-on:    #191d23;      /* under the colour of a key that stays down */
+  --down:      inset 0 2px 5px rgba(0,0,0,.5), 0 1px 0 #06070a;
+  --press:     inset 0 2px 4px rgba(0,0,0,.45), 0 0 0 #06070a, 0 1px 2px rgba(0,0,0,.5);
+  --raised-s:  inset 0 1px 0 rgba(255,255,255,.17), 0 1px 0 #06070a, 0 2px 3px rgba(0,0,0,.4);
+  --case-bg:   linear-gradient(180deg, #20252d, #14171d 45%, #101318);
+  --case-edge: #08090c;
+  --case-lit:  inset 0 1px 0 rgba(255,255,255,.13), inset 0 -2px 0 rgba(0,0,0,.35), 0 24px 60px -20px rgba(0,0,0,.85);
+  --lcd-bg:    linear-gradient(180deg, #060a0b, #0b1213);
+  --lcd-ink:   var(--vfd);
+  --lcd-dim:   var(--vfd-dim);
+  --lcd-bad:   var(--mute);
+  --lcd-glow:  0 0 7px color-mix(in srgb, var(--vfd) 35%, transparent);
+  --glass:     #08090c;      /* round the matrix; app.js has the matrix's own colours */
+  --bar-off:   #14171c;
+  --page:      #20262f;      /* the open tab, and the top of its page */
+  --page-end:  #15181e;
+  --frame:     #465063;
+  --tab-bg:    linear-gradient(180deg, #171b21, #0f1216);
+  --tab-hi:    #1c2129;
+  --tab-edge:  #2b323d;
+  --tab-ink:   #f0f4fa;
+  --tab-cast:  rgba(0,0,0,.3);
+  --panel-bg:  linear-gradient(180deg, #1c2028, #15181e);
+  --panel-edge:#0a0c0f;
+  --panel-lit: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(255,255,255,.04);
+  --knob:      #434c59;
+  --knob-hi:   #505a69;
+  --knob-on:   #5b6676;
+  --ivory:     #d6dce5;      /* the white piano keys */
+  --on-vfd:    #06332b;
+  --field:     var(--well);
+  --armed:     #ffd38a;
+  --busy:      #ffb3bd;
+  --kbd:       rgba(255,255,255,.06);
+  --veil:      rgba(4,8,7,.8);
   --l1: #ffb24c; --l2: #56d8ff; --l3: #ff6fc0; --l4: #9bff7a;
   --accent:    #ffb24c;      /* the current layer's colour, set by syncUI() */
   --r: 3px;                  /* corners: controls */
@@ -47,6 +93,76 @@
   --gut: 16px;
   color-scheme: dark;
 }
+/* The light look: a pale case, a grey-green LCD with dark letters, and a white
+   matrix. The attribute is ours; claude.ai uses data-theme on the same element. */
+:root[data-look="light"] {
+  --room:      #c9cfd8;
+  --case:      #e6eaef;
+  --panel:     #e9ecf1;
+  --well:      #c3cad4;
+  --key:       #f1f3f7;
+  --key-hi:    #ffffff;
+  --edge:      #a3acba;
+  --shade-key: linear-gradient(180deg, rgba(255,255,255,.7), transparent 50%, rgba(50,65,90,.09));
+  --raised:    inset 0 1px 0 #fff, inset 1px 0 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(50,65,90,.1), 0 2px 0 #aab3c0, 0 4px 7px rgba(50,65,90,.2);
+  --raised-s:  inset 0 1px 0 #fff, 0 1px 0 #aab3c0, 0 2px 3px rgba(50,65,90,.18);
+  --sunk:      inset 0 2px 4px rgba(40,55,80,.3), 0 1px 0 rgba(255,255,255,.75);
+  --down:      inset 0 2px 4px rgba(40,55,80,.24), 0 1px 0 rgba(255,255,255,.7);
+  --press:     inset 0 2px 4px rgba(40,55,80,.3), 0 1px 0 rgba(255,255,255,.7);
+  --key-on:    #f4f6f9;
+  --line:      #b3bbc7;
+  --ink:       #29313d;
+  --ink-dim:   #525d6e;
+  --cap:       #262e3a;
+  --cap-dim:   #465162;
+  --cap-cut:   0 1px 0 rgba(255,255,255,.8);
+  --brand:     #4d586a;
+  --brand-dim: #5a6577;
+  --vfd:       #08705f;
+  --vfd-dim:   #2e6e62;
+  --lamp:      #10c3a4;
+  --mute:      #d3263f;
+  --go:        #17a344;
+  --stop:      #262e3a;
+  --led-off:   #b2bac6;
+  --led-cut:   inset 0 1px 1px rgba(40,55,80,.4), 0 1px 0 rgba(255,255,255,.9);
+  --l1: #f7990f; --l2: #0fa6e0; --l3: #ea3fa0; --l4: #45b62c;
+  --lc-text:   42%;
+  --case-bg:   linear-gradient(180deg, #f6f7fa, #e6eaef 45%, #dce1e8);
+  --case-edge: #a3acba;
+  --case-lit:  inset 0 1px 0 #fff, inset 0 -2px 0 rgba(50,65,90,.1), 0 24px 50px -22px rgba(40,55,80,.55);
+  --lcd-bg:    linear-gradient(180deg, #b7c5b5, #c9d5c5);
+  --lcd-ink:   #15231e;
+  --lcd-dim:   #3b4d44;
+  --lcd-bad:   #94102a;
+  --lcd-glow:  1px 1px 0 rgba(21,35,30,.13);      /* the shadow the segments cast on the glass behind */
+  --glass:     #eef1f5;
+  --bar-off:   #dfe3ea;
+  --page:      #f5f7fa;
+  --page-end:  #e4e8ee;
+  --frame:     #a3acba;
+  --tab-bg:    linear-gradient(180deg, #dadfe6, #cbd1da);
+  --tab-hi:    #e6eaf0;
+  --tab-edge:  #b0b8c5;
+  --tab-ink:   #1d2530;
+  --tab-cast:  rgba(40,55,80,.16);
+  --panel-bg:  linear-gradient(180deg, #f3f5f8, #e6eaef);
+  --panel-edge:#b6becb;
+  --panel-lit: inset 0 1px 0 #fff, 0 1px 0 rgba(255,255,255,.6);
+  --knob:      #fafbfd;
+  --knob-hi:   #ffffff;
+  --knob-on:   #ffffff;
+  --ivory:     #fbfcfd;
+  --on-vfd:    #fff;
+  --field:     #f8fafb;
+  --armed:     #8a4b00;
+  --busy:      #a81c36;
+  --kbd:       rgba(50,65,90,.1);
+  --veil:      rgba(233,237,242,.9);
+  color-scheme: light;
+}
+/* an installed iPhone app always has white status text, so its strip stays dark */
+:root[data-look="light"] body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: #2a313c; z-index: 5; }
 html, body { height: 100%; }
 body {
   background: var(--room);
@@ -74,9 +190,9 @@ button { font: inherit; color: inherit; }
   display: grid; gap: 12px;
   padding: 26px 14px 14px;   /* the top margin carries the name */
   border-radius: var(--r-case);
-  background: linear-gradient(180deg, #20252d, #14171d 45%, #101318);
-  border: 1px solid #08090c;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 -2px 0 rgba(0,0,0,.35), 0 24px 60px -20px rgba(0,0,0,.85);
+  background: var(--case-bg);
+  border: 1px solid var(--case-edge);
+  box-shadow: var(--case-lit);
 }
 
 /* port: one column; land: matrix beside the deck; desk: matrix beside open deck */
@@ -88,18 +204,24 @@ button { font: inherit; color: inherit; }
 .top { grid-area: top; display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "disp play"; align-items: stretch; gap: 12px; min-width: 0; }
 .display { grid-area: disp; } .key.play { grid-area: play; }
 /* the name, small in the case's top margin */
-.brand { position: absolute; top: 8px; left: 15px; right: 15px; display: flex; justify-content: space-between; align-items: baseline;
-  pointer-events: none; font-weight: 600; font-size: 10px; letter-spacing: .32em; line-height: 1; color: #a3adbf; }
-.brand small { font-size: 8.5px; letter-spacing: .26em; color: #8590a3; font-weight: 600; }
-/* a small key in the case's top margin, shown only where the app can be installed */
-.instkey { position: absolute; top: 4px; right: 14px; height: 17px; padding: 0 8px 0 6px; display: inline-flex; align-items: center; gap: 5px;
+.brand { position: absolute; top: 8px; left: 15px; right: 53px; display: flex; justify-content: space-between; align-items: baseline;
+  pointer-events: none; font-weight: 600; font-size: 10px; letter-spacing: .32em; line-height: 1; color: var(--brand); }
+.brand small { font-size: 8.5px; letter-spacing: .26em; color: var(--brand-dim); font-weight: 600; }
+/* small keys in the case's top margin: the look, and INSTALL only where the app can be installed */
+.instkey, .lookkey { position: absolute; top: 4px; right: 48px; height: 17px; padding: 0 8px 0 6px; display: inline-flex; align-items: center; gap: 5px;
   border-radius: var(--r); border: 1px solid var(--edge); cursor: pointer; background: var(--shade-key) var(--key);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.17), 0 1px 0 #06070a, 0 2px 3px rgba(0,0,0,.4);
-  font-family: var(--f-label); font-weight: 600; font-size: 8.5px; letter-spacing: .22em; color: #b4bdcb; }
-.instkey:hover { color: #e6ecf4; }
-.instkey:active { transform: translateY(1px); background-color: var(--key-hi); box-shadow: var(--sunk); }
-.instkey:focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
+  box-shadow: var(--raised-s);
+  font-family: var(--f-label); font-weight: 600; font-size: 8.5px; letter-spacing: .22em; color: var(--cap-dim); }
+.instkey:hover, .lookkey:hover { color: var(--cap); }
+:is(.instkey, .lookkey):active { transform: translateY(1px); background-color: var(--key-hi); box-shadow: var(--sunk); }
+:is(.instkey, .lookkey):focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
 .instkey svg { width: 9px; height: 9px; fill: none; stroke: var(--vfd); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+/* the sun or the moon: the look a press changes to. The area that takes the tap is
+   larger than the key, but stops above PLAY. */
+.lookkey { right: 14px; width: 28px; padding: 0; justify-content: center; touch-action: manipulation; }
+.lookkey::after { content: ""; position: absolute; inset: -5px -10px -4px -5px; }
+.lookkey svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.lookkey .moon, :root[data-look="light"] .lookkey .sun { display: none; } :root[data-look="light"] .lookkey .moon { display: block; }
 .device.can-install .brand small { display: none; }
 
 .display {
@@ -108,10 +230,10 @@ button { font: inherit; color: inherit; }
   align-items: center;
   padding: 7px 12px 6px;
   border-radius: var(--r);
-  background: linear-gradient(180deg, #060a0b, #0b1213);
+  background: var(--lcd-bg);
   border: 1px solid var(--edge);
   box-shadow: var(--sunk);
-  font-family: var(--f-lcd); font-synthesis: none; color: var(--vfd); text-shadow: 0 0 7px color-mix(in srgb, var(--vfd) 35%, transparent);
+  font-family: var(--f-lcd); font-synthesis: none; color: var(--lcd-ink); text-shadow: var(--lcd-glow);
   overflow: hidden;
 }
 .rd-main { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: var(--lcd); line-height: 1.2; white-space: nowrap; min-width: 0; }
@@ -123,15 +245,15 @@ button { font: inherit; color: inherit; }
 .rd-tempo .big { position: relative; min-width: 3ch; text-align: right; font-family: var(--f-seg); font-size: 32px; line-height: 1; }
 /* the segments that are off, just visible behind the ones that are on */
 .rd-tempo .big::before { content: "888"; content: "888" / ""; position: absolute; right: 0; top: 0; opacity: .1; text-shadow: none; }
-.rd-tempo .unit { font-family: var(--f-label); font-weight: 600; font-size: 10px; color: var(--vfd); opacity: .75; letter-spacing: .1em; }
+.rd-tempo .unit { font-family: var(--f-label); font-weight: 600; font-size: 10px; color: var(--lcd-ink); opacity: .75; letter-spacing: .1em; }
 .rd-sub { overflow: hidden; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: min(var(--lcd), 15px); white-space: nowrap; }
 .rd-sub { min-height: 20px; }
 .rd-sub canvas { flex: 1; min-width: 40px; height: 20px; }
-.rd-voice { flex: none; } .rd-voice .muted { color: var(--mute); }
+.rd-voice { flex: none; } .rd-voice .muted { color: var(--lcd-bad); }
 .rd-note:not(:empty) { flex: none; min-width: 3ch; font-weight: 600; }
-.rd-msg { color: var(--vfd); overflow: hidden; text-overflow: ellipsis; } .rd-msg:empty { display: none; }
+.rd-msg { color: var(--lcd-ink); overflow: hidden; text-overflow: ellipsis; } .rd-msg:empty { display: none; }
 .rd-sub:is(.msg, .hint) canvas, .rd-sub.msg :is(.rd-voice, .rd-note) { display: none; }
-.rd-msg.bad { color: var(--mute); }
+.rd-msg.bad { color: var(--lcd-bad); }
 .ann { opacity: .22; } .ann.on { opacity: 1; }
 
 /* ------------------------------------------------------------ keys */
@@ -144,28 +266,28 @@ button { font: inherit; color: inherit; }
   background: var(--shade-key) var(--key);
   box-shadow: var(--raised);
   font-family: var(--f-label); font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-  color: #e2e8f1; text-shadow: 0 -1px 0 rgba(0,0,0,.45);
+  color: var(--cap); text-shadow: var(--cap-cut);
   cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
   transition: background-color .2s, border-color .2s, transform .14s ease-out, box-shadow .14s ease-out, color .15s;   /* down at once, back up softly */
 }
 @media (hover: hover) { .key:not(.latched):hover { background-color: var(--key-hi); } }
-.key:is(:active, .pressed), .key:not(.latched):active { transform: translateY(2px); background-color: color-mix(in srgb, var(--lc, var(--vfd)) 22%, var(--key)); box-shadow: inset 0 2px 4px rgba(0,0,0,.45), 0 0 0 #06070a, 0 1px 2px rgba(0,0,0,.5); transition-duration: 0s; }
+.key:is(:active, .pressed), .key:not(.latched):active { transform: translateY(2px); background-color: color-mix(in srgb, var(--lc, var(--vfd)) 22%, var(--key)); box-shadow: var(--press); transition-duration: 0s; }
 .key:focus-visible, .fader:focus-visible, .pk:focus-visible, #grid:focus-visible { outline: 2px solid var(--vfd); outline-offset: 2px; }
 .key[disabled] { opacity: .45; cursor: default; }
 .led {
   width: 6px; height: 6px; border-radius: 1px; flex: none;
-  background: var(--led-off); box-shadow: inset 0 1px 1px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.12);
-  --lc: var(--vfd);
+  background: var(--led-off); box-shadow: var(--led-cut);
+  --lc: var(--lamp);
 }
 .lit > .led, .led.on { background: var(--lc); box-shadow: 0 0 6px color-mix(in srgb, var(--lc) 60%, transparent); }
-.key.latched { transform: translateY(1px); background-color: color-mix(in srgb, var(--lc, var(--vfd)) 20%, #191d23);   /* stays down, lit in its colour */
+.key.latched { transform: translateY(1px); background-color: color-mix(in srgb, var(--lc, var(--vfd)) 20%, var(--key-on));   /* stays down, lit in its colour */
   border-color: color-mix(in srgb, var(--lc, var(--vfd)) 70%, var(--edge));
-  box-shadow: inset 0 2px 5px rgba(0,0,0,.5), 0 1px 0 #06070a, 0 0 9px color-mix(in srgb, var(--lc, var(--vfd)) 22%, transparent); }
+  box-shadow: var(--down), 0 0 9px color-mix(in srgb, var(--lc, var(--vfd)) 22%, transparent); }
 
 .key.play { min-width: 92px; min-height: 46px; font-size: 12px; flex-direction: column; gap: 3px; padding: 6px 14px; }
-.key.play { --lc: #6dff8f; } .key.play .led { --lc: #6dff8f; position: absolute; top: 6px; right: 6px; }
-.key.play svg { width: 19px; height: 19px; fill: #6dff8f; stroke: #6dff8f; stroke-width: 1.4; stroke-linejoin: miter; transition: fill .15s, stroke .15s; }
-.key.play.lit svg { fill: #fff; stroke: #fff; }   /* green to go, white to stop */
+.key.play { --lc: var(--go); } .key.play .led { --lc: var(--go); position: absolute; top: 6px; right: 6px; }
+.key.play svg { width: 19px; height: 19px; fill: var(--go); stroke: var(--go); stroke-width: 1.4; stroke-linejoin: miter; transition: fill .15s, stroke .15s; }
+.key.play.lit svg { fill: var(--stop); stroke: var(--stop); }   /* green to go, white (dark on the light look) to stop */
 
 /* ------------------------------------------------------------ matrix */
 .matrix { grid-area: matrix; display: flex; justify-content: center; align-items: flex-start; }
@@ -173,9 +295,9 @@ button { font: inherit; color: inherit; }
   width: var(--m); max-width: 100%; aspect-ratio: 1;
   padding: calc(var(--m) * .018);
   border-radius: var(--r);
-  background: #08090c;
+  background: var(--glass);
   /* the frame has the colour of the layer being edited */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, #08090c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, var(--glass));
   transition: box-shadow .25s;
 }
 #grid { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
@@ -187,33 +309,33 @@ button { font: inherit; color: inherit; }
 .lkey .num { font-size: 17px; line-height: 1; font-weight: 700; letter-spacing: 0; }
 .lkey .sub { font-size: 10px; letter-spacing: .06em; color: var(--ink-dim); white-space: nowrap; }
 /* each layer's colour, always in view; it flares when the layer sounds */
-.lkey .bar { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 3px; background: color-mix(in srgb, var(--lc) 45%, #14171c); }
+.lkey .bar { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 3px; background: color-mix(in srgb, var(--lc) 45%, var(--bar-off)); }
 .lkey .bar i { position: absolute; inset: 0; background: var(--lc); box-shadow: 0 0 10px var(--lc); opacity: 0; }
 .lkey.latched .bar { background: var(--lc); }
-.lkey.latched .bar i { background: #fff; }
+.lkey.latched .bar i { background: #fff; } :root[data-look="light"] .lkey.latched .bar i { background: color-mix(in srgb, var(--lc) 55%, #000); }
 .lkey.is-muted .bar { background: var(--led-off); } .lkey.is-muted .sub { opacity: .75; }
 .lkey .leds { position: absolute; inset: 6px 6px auto 6px; display: flex; justify-content: space-between; pointer-events: none; }
 .lkey .leds .led:not(.on), .lkey .leds .s { visibility: hidden; }   /* the key's own outline shows the choice; only MUTE needs a light */
 .lkey .leds .m { --lc: var(--mute); }
-.lkey.latched .num { color: var(--lc); }
+.lkey.latched .num, .wkey.latched { color: color-mix(in srgb, var(--lc) var(--lc-text), #10141a); }
 .mkey { min-width: 64px; flex-direction: column; gap: 4px; font-size: 11px; }
 .mkey .led { --lc: var(--mute); }
 
 /* Folder tabs. The tab in use has the colour of the page under it and opens into
    it; the others stand behind, darker and lower. ::before is the open tab, so it
    can slide; --tab is set by syncTabs(). */
-.tabs { --page: #20262f; --frame: #465063; --tg: 4px; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--tg); margin-bottom: calc(-1 * var(--dg)); }
+.tabs { --tg: 4px; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--tg); margin-bottom: calc(-1 * var(--dg)); }
 .tabs::before { content: ""; box-sizing: border-box; position: absolute; top: 0; bottom: -1px; left: 0; width: calc((100% - 3 * var(--tg)) / 4); border-radius: var(--r) var(--r) 0 0;
-  transform: translateX(calc(var(--tab, 0) * (100% + var(--tg)))); background: var(--page); border: 1px solid var(--frame); border-bottom: 0; box-shadow: inset 0 2px 0 var(--vfd), 0 -2px 8px rgba(0,0,0,.3); }
+  transform: translateX(calc(var(--tab, 0) * (100% + var(--tg)))); background: var(--page); border: 1px solid var(--frame); border-bottom: 0; box-shadow: inset 0 2px 0 var(--vfd), 0 -2px 8px var(--tab-cast); }
 @media (prefers-reduced-motion: no-preference) { .tabs::before { transition: transform .22s cubic-bezier(.3, .9, .3, 1); } }
-.tab { position: relative; min-height: 40px; margin-top: 4px; padding: 0; border: 1px solid #2b323d; border-bottom: 0; background: linear-gradient(180deg, #171b21, #0f1216); border-radius: var(--r) var(--r) 0 0; font-weight: 600; font-size: 11.5px; letter-spacing: .16em;
+.tab { position: relative; min-height: 40px; margin-top: 4px; padding: 0; border: 1px solid var(--tab-edge); border-bottom: 0; background: var(--tab-bg); border-radius: var(--r) var(--r) 0 0; font-weight: 600; font-size: 11.5px; letter-spacing: .16em;
   color: var(--ink-dim); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .tab .led { display: none; }
-.tab[aria-selected="true"] { background: none; border-color: transparent; color: #f0f4fa; }
-@media (hover: hover) { .tab:not([aria-selected="true"]):hover { background: #1c2129; color: var(--ink); } }
+.tab[aria-selected="true"] { background: none; border-color: transparent; color: var(--tab-ink); }
+@media (hover: hover) { .tab:not([aria-selected="true"]):hover { background: var(--tab-hi); color: var(--ink); } }
 .tab:focus-visible { outline: 2px solid var(--vfd); outline-offset: -4px; }
 /* the page: one frame that the open tab is part of */
-.device:not([data-layout="desk"]) .panels { background: linear-gradient(180deg, #20262f, #15181e 160px); border-radius: 0 0 var(--r) var(--r); box-shadow: inset 0 0 0 1px #465063; }
+.device:not([data-layout="desk"]) .panels { background: linear-gradient(180deg, var(--page), var(--page-end) 160px); border-radius: 0 0 var(--r) var(--r); box-shadow: inset 0 0 0 1px var(--frame); }
 .device:not([data-layout="desk"]) .panel { background: none; border-color: transparent; box-shadow: none; }
 
 .panels { display: grid; gap: 10px; min-width: 0; }
@@ -230,9 +352,9 @@ button { font: inherit; color: inherit; }
   position: relative; min-width: 0;
   padding: 24px 12px 12px;
   border-radius: var(--r);
-  background: linear-gradient(180deg, #1c2028, #15181e);
-  border: 1px solid #0a0c0f;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(255,255,255,.04);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-edge);
+  box-shadow: var(--panel-lit);
   display: flex; flex-direction: column; gap: 12px;
 }
 .panel > h2 { /* group title */
@@ -248,15 +370,14 @@ button { font: inherit; color: inherit; }
 .waves { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); grid-auto-rows: minmax(48px, 1fr); gap: 7px 6px; }
 .wkey { min-height: 48px; flex-direction: column; gap: 4px; font-size: 10px; letter-spacing: .05em; padding: 4px 2px; }
 .wkey svg { width: 26px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; opacity: .9; }
-.wkey.latched { color: var(--lc); }
 .wkey .led { display: none; }
 
 .stepper { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 6px; align-items: stretch; }
 .stepper .key { min-width: 46px; padding: 0; font-size: 15px; }
 .lcd { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 0; padding: 3px 8px;
-  border-radius: var(--r); background: linear-gradient(180deg, #060a0b, #0b1213); border: 1px solid var(--edge); box-shadow: var(--sunk);
-  font-family: var(--f-lcd); font-synthesis: none; color: var(--vfd); white-space: nowrap; overflow: hidden; }
-.lcd small { font-family: var(--f-label); font-size: 9px; letter-spacing: .2em; color: var(--vfd-dim); font-weight: 600; }
+  border-radius: var(--r); background: var(--lcd-bg); border: 1px solid var(--edge); box-shadow: var(--sunk);
+  font-family: var(--f-lcd); font-synthesis: none; color: var(--lcd-ink); white-space: nowrap; overflow: hidden; }
+.lcd small { font-family: var(--f-label); font-size: 9px; letter-spacing: .2em; color: var(--lcd-dim); font-weight: 600; }
 .lcd span { font-size: min(var(--lcd), 15px); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* faders: a sunk channel that fills with light, and a raised rectangular cap */
@@ -267,28 +388,28 @@ button { font: inherit; color: inherit; }
 .slot::before { content: ""; position: absolute; inset: 9px 0; border-radius: var(--r); background: var(--well); border: 1px solid var(--edge); box-shadow: var(--sunk); }
 .slot .fill { position: absolute; left: 1px; top: 11px; bottom: 11px; border-radius: 1px; background: linear-gradient(180deg, rgba(0,0,0,.25), transparent 60%) color-mix(in srgb, var(--vfd) 52%, var(--well)); transition: background-color .2s; }
 .slot .capf { position: absolute; top: 2px; bottom: 3px; width: 18px; margin-left: -9px; border-radius: var(--r); border: 1px solid var(--edge);
-  background: linear-gradient(var(--vfd), var(--vfd)) center / 2px 12px no-repeat, var(--shade) #434c59; box-shadow: var(--raised); }
-@media (hover: hover) { .fader:hover .capf { background-color: #505a69; } }
+  background: linear-gradient(var(--vfd), var(--vfd)) center / 2px 12px no-repeat, var(--shade) var(--knob); box-shadow: var(--raised); }
+@media (hover: hover) { .fader:hover .capf { background-color: var(--knob-hi); } }
 .fader.drag .fill { background-color: color-mix(in srgb, var(--vfd) 72%, var(--well)); }
-.fader.drag .capf { background-color: #5b6676; }
+.fader.drag .capf { background-color: var(--knob-on); }
 
 /* the KEY selector is a little keyboard */
 .piano { position: relative; height: 64px; display: flex; border-radius: var(--r); padding: 4px; background: var(--well); border: 1px solid var(--edge); box-shadow: var(--sunk); }
 .pk { position: relative; border: 1px solid var(--well); cursor: pointer; padding: 0; display: flex; align-items: flex-end; justify-content: center;
   font-family: var(--f-label); font-size: 10px; font-weight: 700; padding-bottom: 4px; touch-action: manipulation; transition: background-color .15s; }
-.pk.w { flex: 1; height: 100%; margin-right: -1px; background: linear-gradient(180deg, rgba(0,0,0,.16), transparent 30%) #d6dce5; color: #3f4755; box-shadow: inset 0 -3px 0 rgba(20,30,45,.22), inset 1px 0 0 rgba(255,255,255,.5); border-radius: 0 0 2px 2px; }
+.pk.w { flex: 1; height: 100%; margin-right: -1px; background: linear-gradient(180deg, rgba(0,0,0,.16), transparent 30%) var(--ivory); color: #3f4755; box-shadow: inset 0 -3px 0 rgba(20,30,45,.22), inset 1px 0 0 rgba(255,255,255,.5); border-radius: 0 0 2px 2px; }
 .pk.b { position: absolute; top: 4px; height: 58%; width: 9%; margin-left: -4.5%; z-index: 2; background: var(--shade) #20252d; color: #a4afc1; font-size: 8px; padding-bottom: 5px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -3px 0 rgba(0,0,0,.4), 0 2px 3px rgba(0,0,0,.55); border-radius: 0 0 2px 2px; }
-.pk.on.w { background-color: var(--vfd); color: #06332b; }
+.pk.on.w { background-color: var(--vfd); color: var(--on-vfd); }
 .pk.on.b { background-color: #1f8f7d; color: #eafffa; }
 
 .slots { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7px; }
 .skey { min-height: 40px; font-size: 14px; letter-spacing: 0; font-weight: 700; }
 .skey .led { position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; }
-.skey.armed { color: #ffd38a; }
-.key.save.lit .led { --lc: #ffb24c; }
+.skey.armed { color: var(--armed); }
+.key.save.lit .led { --lc: var(--l1); }
 textarea {
   width: 100%; min-height: 110px; resize: vertical; padding: 8px; border-radius: var(--r); border: 1px solid var(--edge); box-shadow: var(--sunk);
-  background: var(--well); color: var(--vfd); font: 11px/1.25 var(--f-disp);
+  background: var(--field); color: var(--vfd); font: 11px/1.25 var(--f-disp);
 }
 .subhead { margin: 2px 0 -4px; display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: .24em; color: var(--ink-dim); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -304,10 +425,10 @@ textarea {
 .seg .key { padding: 0 6px; font-size: 10.5px; letter-spacing: .1em; gap: 5px; }
 .seg .key .led { width: 5px; height: 5px; }
 .key.wav { min-height: 44px; }
-.key.wav.lit { color: #ffb3bd; }
+.key.wav.lit { color: var(--busy); }
 .note { margin: 0; font-size: 11px; color: var(--ink-dim); letter-spacing: .02em; line-height: 1.4; }
 .help { font-size: 10.5px; color: var(--ink-dim); letter-spacing: .04em; line-height: 1.5; margin: 0; }
-.help kbd { font-family: var(--f-disp); font-size: 9.5px; color: var(--ink); padding: 0 3px; border-radius: var(--r); background: rgba(255,255,255,.06); }
+.help kbd { font-family: var(--f-disp); font-size: 9.5px; color: var(--ink); padding: 0 3px; border-radius: var(--r); background: var(--kbd); }
 .device:not([data-layout="desk"]) .help { display: none; }
 
 /* octave, CLEAR and RANDOM share a line wherever the deck is wide enough,
@@ -353,8 +474,8 @@ textarea {
   .device { padding: 24px 10px 8px; gap: 8px; border-inline: 0; border-radius: 0; }
   .matrix { margin-inline: -6px; } .bezel { padding: 3px; }
   .device:not([data-layout="desk"]) .panel { gap: 8px; padding-bottom: 10px; } .device[data-layout="port"] .panel[data-tab="mix"] { gap: 2px; } .deck { --dg: 8px; }
-  .brand { left: 11px; right: 11px; } .brand small { display: none; }
-  .instkey { right: 10px; top: 3px; }
+  .brand { left: 11px; right: 49px; } .brand small { display: none; }
+  .instkey { right: 44px; top: 3px; } .lookkey { right: 10px; top: 3px; }
   .key.play { min-width: 70px; }
   .rd-tempo .big { font-size: 26px; } .display:has(.rd-sub.msg) .rd-tempo { display: none; }   /* and the tempo's place */
   .rd-step i, .rd-step .ann { display: none; }
@@ -366,15 +487,18 @@ textarea {
   .rd-tempo .unit { display: none; }
   .tools > .key { font-size: 11px; letter-spacing: .08em; }
 }
-.drop { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(4,8,7,.8); color: var(--vfd);
+.drop { position: fixed; inset: 0; display: grid; place-items: center; background: var(--veil); color: var(--vfd);
   font: 600 14px var(--f-disp); letter-spacing: .1em; z-index: 10; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .key { transition: color .15s; } }
 </style>
+<script>/* before anything is drawn, so a light page never flashes dark */
+try { if (localStorage.getItem('tenori-loop:look') === 'light') document.documentElement.dataset.look = 'light'; } catch (e) {}</script>
 
 <div class="stage">
 <main class="device" id="device" data-layout="port">
   <div class="brand" aria-label="Tenori-Loop"><span>TENORI-LOOP</span><small>16 × 16 MATRIX SEQUENCER</small></div>
   <button class="instkey" id="btInstall" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v5M2.6 3.8 5 6.2 7.4 3.8M1.5 8.5h7"/></svg>INSTALL</button>
+  <button class="lookkey" id="btLook"><svg class="sun" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><path d="M6 .8v1M6 10.2v1M.8 6h1M10.2 6h1M2.3 2.3l.7.7M9 9l.7.7M2.3 9.7 3 9M9 3l.7-.7"/></svg><svg class="moon" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.4 7.3A4.7 4.7 0 0 1 4.7 1.6a4.7 4.7 0 1 0 5.7 5.7Z"/></svg></button>
 
   <header class="top">
     <div class="display">

@@ -48,6 +48,9 @@ with sync_playwright() as p:
         check(ok, '%s exists and is %s' % (i['src'], i.get('sizes')))
     check(pg.evaluate("typeof navigator.install") == 'function', 'this Chromium has navigator.install()')
     check(pg.evaluate("window.__tenori.installRoute()") == 'web-install' and pg.is_visible('#btInstall'), 'INSTALL shows and will use the Web Install API')
+    i, k = pg.locator('#btInstall').bounding_box(), pg.locator('#btLook').bounding_box(); bar = "document.querySelector('meta[name=theme-color]').content"
+    dark = pg.evaluate(bar); pg.click('#btLook'); light = pg.evaluate(bar); pg.click('#btLook')
+    check(i['x'] + i['width'] + 5 <= k['x'] and light != dark and pg.evaluate(bar) == dark, 'the look key has its own place beside INSTALL, and changes the title bar (%s, %s)' % (dark, light))
 
     # ---------------------------------------------------------- the real API, from a real click
     pg.evaluate("""() => { const real = navigator.install.bind(navigator); window.__calls = [];

@@ -147,6 +147,23 @@ with sync_playwright() as p:
         check(r[0] > 0.96 and r[1] and all(got), 'at %d x %d the matrix takes %d%% of the width, and its corners answer to touch' % (w, h, r[0] * 100))
     check(len(seen) == 1, 'the grid stays put on all four pages of a phone %s' % sorted(seen))
     ctx.close()
+
+    # the two looks
+    PX = "() => { const c = document.getElementById('grid'), p = c.getContext('2d').getImageData(c.width * 0.6 | 0, c.height * 0.12 | 0, 1, 1).data; return p[0] + p[1] + p[2]; }"
+    LOOK = "() => document.documentElement.dataset.look || 'dark'"
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}, color_scheme='light'); pg = ctx.new_page(); pg.goto(url); pg.wait_for_timeout(300)
+    check(pg.evaluate(LOOK) == 'dark' and pg.evaluate(PX) < 150, 'the look is dark until the light one is chosen')
+    before = pg.evaluate("window.__tenori.serialize()"); pg.click('#btLook'); pg.wait_for_timeout(200)
+    check(pg.evaluate(LOOK) == 'light' and pg.evaluate(PX) > 650 and 'dark' in pg.get_attribute('#btLook', 'aria-label'), 'the key at the top right turns the page and the matrix light')
+    check(pg.evaluate("window.__tenori.serialize()") == before, 'and leaves the pattern alone')
+    pg.reload(); pg.wait_for_timeout(300)
+    check(pg.evaluate(LOOK) == 'light' and pg.evaluate(PX) > 650, 'the light look is remembered')
+    pg.click('#btLook'); pg.reload(); pg.wait_for_timeout(300)
+    check(pg.evaluate(LOOK) == 'dark' and pg.evaluate(PX) < 150, 'and so is going back to dark')
+    pg.evaluate("t => { const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:99'; f.srcdoc = t; document.body.append(f); }", pathlib.Path(__file__).resolve().parent.parent.joinpath('dist', 'TenoriLoop-standalone.html').read_text(encoding='utf-8'))
+    pg.wait_for_timeout(700); fr = pg.frames[-1]; fr.click('#btLook'); pg.wait_for_timeout(200)
+    check(fr.evaluate(LOOK) == 'light' and fr.evaluate(PX) > 650, 'the key also works in a sandboxed frame, where nothing can be stored')
+    ctx.close()
     b.close()
 print('ALL UI CHECKS PASSED' if not fails else '%d FAILURE(S)' % fails)
 sys.exit(1 if fails else 0)
